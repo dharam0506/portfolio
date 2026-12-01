@@ -32,7 +32,7 @@ Personal engineering portfolio built with **Next.js 15 (App Router)**, **TypeScr
    ```env
    GOOGLE_CLIENT_ID=...
    GOOGLE_CLIENT_SECRET=...
-   PORTFOLIO_ADMIN_EMAIL=dharampatel8171@gmail.com
+   PORTFOLIO_ADMIN_EMAIL=your-owner-email@gmail.com
    AUTH_SESSION_SECRET=...
    NEXT_PUBLIC_SITE_URL=http://localhost:3000
    DATABASE_URL=postgresql://...neon.tech/neondb?sslmode=require
@@ -70,7 +70,7 @@ npm run build
    - Add Environment Variables for **Production** and **Preview**:
      - `GOOGLE_CLIENT_ID`
      - `GOOGLE_CLIENT_SECRET`
-     - `PORTFOLIO_ADMIN_EMAIL` (`dharampatel8171@gmail.com`)
+     - `PORTFOLIO_ADMIN_EMAIL` (`your-owner-email@gmail.com`)
      - `AUTH_SESSION_SECRET`
      - `NEXT_PUBLIC_SITE_URL` (your deployed `https://...vercel.app` URL)
      - Optional free-tier add-ons: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `RESEND_API_KEY`
