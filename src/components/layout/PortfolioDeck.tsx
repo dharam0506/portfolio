@@ -30,13 +30,22 @@ interface PortfolioDeckProps {
 
 export function PortfolioDeck({ content }: PortfolioDeckProps) {
   const [slideIndex, setSlideIndex] = useState(0);
+  const [direction, setDirection] = useState<"next" | "prev">("next");
   const [viewMode, setViewMode] = useState<"slide" | "scroll">("slide");
 
-  const goToSlide = useCallback((idx: number) => {
-    const normalized = ((idx % SLIDES.length) + SLIDES.length) % SLIDES.length;
-    setSlideIndex(normalized);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  const goToSlide = useCallback(
+    (idx: number, forcedDir?: "next" | "prev") => {
+      const normalized = ((idx % SLIDES.length) + SLIDES.length) % SLIDES.length;
+      if (forcedDir) {
+        setDirection(forcedDir);
+      } else {
+        setDirection(normalized >= slideIndex ? "next" : "prev");
+      }
+      setSlideIndex(normalized);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [slideIndex]
+  );
 
   useEffect(() => {
     if (viewMode !== "slide") return;
@@ -44,9 +53,9 @@ export function PortfolioDeck({ content }: PortfolioDeckProps) {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.key === "ArrowRight") {
-        goToSlide(slideIndex + 1);
+        goToSlide(slideIndex + 1, "next");
       } else if (e.key === "ArrowLeft") {
-        goToSlide(slideIndex - 1);
+        goToSlide(slideIndex - 1, "prev");
       }
     }
     window.addEventListener("keydown", onKeyDown);
@@ -54,9 +63,11 @@ export function PortfolioDeck({ content }: PortfolioDeckProps) {
   }, [goToSlide, slideIndex, viewMode]);
 
   const progressPct = ((slideIndex + 1) / SLIDES.length) * 100;
+  const slideAnimClass =
+    direction === "next" ? "animate-slide-next" : "animate-slide-prev";
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] flex flex-col justify-between">
+    <div className="flex min-h-screen flex-col justify-between bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       {/* Top Slide Progress Bar */}
       {viewMode === "slide" ? (
         <div
@@ -72,11 +83,11 @@ export function PortfolioDeck({ content }: PortfolioDeckProps) {
 
       {/* Top Navigation & Slide Controls Bar */}
       <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 print:hidden">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => goToSlide(0)}
+              onClick={() => goToSlide(0, "prev")}
               className="font-serif text-lg font-medium tracking-tight text-[var(--ink-primary)]"
             >
               {content.profile.name}
@@ -95,7 +106,7 @@ export function PortfolioDeck({ content }: PortfolioDeckProps) {
               <>
                 <button
                   type="button"
-                  onClick={() => goToSlide(slideIndex - 1)}
+                  onClick={() => goToSlide(slideIndex - 1, "prev")}
                   className="inline-flex items-center gap-1 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink-primary)] hover:bg-[var(--bg-recessed)]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -103,7 +114,7 @@ export function PortfolioDeck({ content }: PortfolioDeckProps) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => goToSlide(slideIndex + 1)}
+                  onClick={() => goToSlide(slideIndex + 1, "next")}
                   className="inline-flex items-center gap-1 rounded bg-[var(--ink-primary)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink-on-accent)] hover:opacity-90"
                 >
                   Next
@@ -148,9 +159,9 @@ export function PortfolioDeck({ content }: PortfolioDeckProps) {
           </div>
         </div>
 
-        {/* Mobile Quick Slide Tabs */}
-        {viewMode === "slide" ? (
-          <div className="mx-auto flex max-w-6xl gap-1.5 overflow-x-auto px-5 pb-2.5 lg:hidden">
+        {/* Slide Jump Pills (shown on slides 02–07 so 01 Opening stays pure & uncluttered) */}
+        {viewMode === "slide" && slideIndex > 0 ? (
+          <div className="mx-auto flex max-w-5xl gap-1.5 overflow-x-auto px-5 pb-2.5 sm:px-8">
             {SLIDES.map((s, idx) => {
               const active = idx === slideIndex;
               return (
@@ -161,7 +172,7 @@ export function PortfolioDeck({ content }: PortfolioDeckProps) {
                   className={`shrink-0 rounded border px-2.5 py-1 font-mono text-[11px] transition-colors ${
                     active
                       ? "border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[var(--ink-on-accent)]"
-                      : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]"
+                      : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]"
                   }`}
                 >
                   {s.index} {s.label}
@@ -172,131 +183,35 @@ export function PortfolioDeck({ content }: PortfolioDeckProps) {
         ) : null}
       </header>
 
-      {/* Main Content Area */}
-      <div className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8 lg:grid lg:grid-cols-[220px_1fr] lg:gap-12 lg:py-12">
-        <aside className="hidden lg:block">
-          <div className="sticky top-24 space-y-6">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--ink-muted)]">
-                {viewMode === "slide" ? "Slides (← / →)" : "Index"}
-              </p>
-              <nav aria-label="Section index" className="mt-3 space-y-1.5">
-                {SLIDES.map((section, idx) => {
-                  const isActive = viewMode === "slide" && slideIndex === idx;
-                  return viewMode === "slide" ? (
-                    <button
-                      key={section.id}
-                      type="button"
-                      onClick={() => goToSlide(idx)}
-                      className={`group flex w-full items-baseline gap-2.5 border-l-2 py-1 pl-2.5 text-left text-sm transition-colors ${
-                        isActive
-                          ? "border-[var(--ink-primary)] font-medium text-[var(--ink-primary)]"
-                          : "border-transparent text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-                      }`}
-                    >
-                      <span className="font-mono text-[11px] tabular-nums text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]">
-                        {section.index}
-                      </span>
-                      <span>{section.label}</span>
-                    </button>
-                  ) : (
-                    <a
-                      key={section.id}
-                      href={`#${section.id}`}
-                      className="group flex items-baseline gap-2.5 border-l-2 border-transparent py-1 pl-2.5 text-sm text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-                    >
-                      <span className="font-mono text-[11px] tabular-nums text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]">
-                        {section.index}
-                      </span>
-                      <span>{section.label}</span>
-                    </a>
-                  );
-                })}
-              </nav>
-            </div>
-
-            <div className="border-t border-[var(--border-hairline)] pt-4 font-mono text-[11px] leading-relaxed text-[var(--ink-muted)]">
-              <p>{content.profile.location}</p>
-              <p className="mt-1">M.Sc-IT · B.Sc-IT</p>
-            </div>
-          </div>
-        </aside>
-
-        <main className="min-w-0">
-          {viewMode === "slide" ? (
-            <div key={SLIDES[slideIndex]?.id} className="animate-slide-deck">
-              {slideIndex === 0 ? (
-                <HeroSection
-                  profile={content.profile}
-                  projectsCount={content.projects.length}
-                  certificationsCount={content.certifications.length}
-                  experienceCount={content.experienceEntries.length}
-                  onJumpToProjects={() => goToSlide(1)}
-                  onJumpToContact={() => goToSlide(6)}
-                />
-              ) : null}
-              {slideIndex === 1 ? (
-                <ProjectsSection projects={content.projects} />
-              ) : null}
-              {slideIndex === 2 ? (
-                <ExperienceSection
-                  experienceEntries={content.experienceEntries}
-                />
-              ) : null}
-              {slideIndex === 3 ? (
-                <SkillsSection skillCategories={content.skillCategories} />
-              ) : null}
-              {slideIndex === 4 ? (
-                <div>
-                  <ResearchSection
-                    researchPublication={content.researchPublication}
-                  />
-                  <CertificationsSection
-                    certifications={content.certifications}
-                  />
-                </div>
-              ) : null}
-              {slideIndex === 5 ? (
-                <EducationSection educationEntries={content.educationEntries} />
-              ) : null}
-              {slideIndex === 6 ? (
-                <ContactSection profile={content.profile} />
-              ) : null}
-
-              {/* Bottom Slide Footer Bar */}
-              <div className="mt-10 flex items-center justify-between border-t border-[var(--border-hairline)] pt-5 font-mono text-xs">
-                <button
-                  type="button"
-                  onClick={() => goToSlide(slideIndex - 1)}
-                  className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  Previous:{" "}
-                  {SLIDES[(slideIndex - 1 + SLIDES.length) % SLIDES.length]?.label}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => goToSlide(slideIndex + 1)}
-                  className="inline-flex items-center gap-1.5 font-medium text-[var(--ink-primary)] hover:underline underline-offset-4"
-                >
-                  Next: {SLIDES[(slideIndex + 1) % SLIDES.length]?.label}
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-20">
+      {/* Centered Full-Width Content (Left Sidebar Hidden) */}
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8 sm:px-8 lg:py-10">
+        {viewMode === "slide" ? (
+          <div
+            key={`${SLIDES[slideIndex]?.id}-${direction}`}
+            className={slideAnimClass}
+          >
+            {slideIndex === 0 ? (
               <HeroSection
                 profile={content.profile}
                 projectsCount={content.projects.length}
                 certificationsCount={content.certifications.length}
                 experienceCount={content.experienceEntries.length}
+                onJumpToProjects={() => goToSlide(1, "next")}
+                onJumpToContact={() => goToSlide(6, "next")}
               />
+            ) : null}
+            {slideIndex === 1 ? (
               <ProjectsSection projects={content.projects} />
+            ) : null}
+            {slideIndex === 2 ? (
               <ExperienceSection
                 experienceEntries={content.experienceEntries}
               />
+            ) : null}
+            {slideIndex === 3 ? (
               <SkillsSection skillCategories={content.skillCategories} />
+            ) : null}
+            {slideIndex === 4 ? (
               <div>
                 <ResearchSection
                   researchPublication={content.researchPublication}
@@ -305,12 +220,61 @@ export function PortfolioDeck({ content }: PortfolioDeckProps) {
                   certifications={content.certifications}
                 />
               </div>
+            ) : null}
+            {slideIndex === 5 ? (
               <EducationSection educationEntries={content.educationEntries} />
+            ) : null}
+            {slideIndex === 6 ? (
               <ContactSection profile={content.profile} />
+            ) : null}
+
+            {/* Bottom Slide Footer Bar */}
+            <div className="mt-10 flex items-center justify-between border-t border-[var(--border-hairline)] pt-5 font-mono text-xs">
+              <button
+                type="button"
+                onClick={() => goToSlide(slideIndex - 1, "prev")}
+                className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                Previous:{" "}
+                {SLIDES[(slideIndex - 1 + SLIDES.length) % SLIDES.length]?.label}
+              </button>
+              <button
+                type="button"
+                onClick={() => goToSlide(slideIndex + 1, "next")}
+                className="inline-flex items-center gap-1.5 font-medium text-[var(--ink-primary)] underline-offset-4 hover:underline"
+              >
+                Next: {SLIDES[(slideIndex + 1) % SLIDES.length]?.label}
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
             </div>
-          )}
-        </main>
-      </div>
+          </div>
+        ) : (
+          <div className="space-y-20">
+            <HeroSection
+              profile={content.profile}
+              projectsCount={content.projects.length}
+              certificationsCount={content.certifications.length}
+              experienceCount={content.experienceEntries.length}
+            />
+            <ProjectsSection projects={content.projects} />
+            <ExperienceSection
+              experienceEntries={content.experienceEntries}
+            />
+            <SkillsSection skillCategories={content.skillCategories} />
+            <div>
+              <ResearchSection
+                researchPublication={content.researchPublication}
+              />
+              <CertificationsSection
+                certifications={content.certifications}
+              />
+            </div>
+            <EducationSection educationEntries={content.educationEntries} />
+            <ContactSection profile={content.profile} />
+          </div>
+        )}
+      </main>
 
       <SiteFooter />
     </div>

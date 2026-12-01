@@ -189,10 +189,16 @@ export function HeroSection({
 
         <a
           href="#projects"
+          onClick={(e) => {
+            if (onJumpToProjects) {
+              e.preventDefault();
+              onJumpToProjects();
+            }
+          }}
           className="animate-float-gentle mt-8 inline-flex items-center gap-1.5 font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
         >
           <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-          Scroll Down
+          {onJumpToProjects ? "Next Slide" : "Scroll Down"}
         </a>
       </div>
     </section>
