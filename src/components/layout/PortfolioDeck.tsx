@@ -33,7 +33,7 @@ export function PortfolioDeck({ content }: PortfolioDeckProps) {
   const [slideIndex, setSlideIndex] = useState(0);
   const [direction, setDirection] = useState<"next" | "prev">("next");
   const [transitionCount, setTransitionCount] = useState(0);
-  const [viewMode, setViewMode] = useState<"slide" | "scroll">("slide");
+  const [viewMode, setViewMode] = useState<"slide" | "scroll">("scroll");
 
   const goToSlide = useCallback(
     (idx: number, forcedDir?: "next" | "prev") => {
@@ -74,7 +74,7 @@ export function PortfolioDeck({ content }: PortfolioDeckProps) {
       id="top"
       className="flex min-h-screen flex-col justify-between bg-[var(--bg-canvas)] text-[var(--ink-primary)]"
     >
-      {/* Top 2px Progress Bar (Slide progress in Slide mode, Scroll progress in Scroll mode) */}
+      {/* Top 2px Progress Bar */}
       {viewMode === "slide" ? (
         <div
           aria-hidden="true"
@@ -150,7 +150,7 @@ export function PortfolioDeck({ content }: PortfolioDeckProps) {
             ) : null}
           </div>
         ) : (
-          <div className="space-y-20">
+          <div className="space-y-24">
             <HeroSection
               profile={content.profile}
               projectsCount={content.projects.length}
@@ -191,8 +191,8 @@ export function PortfolioDeck({ content }: PortfolioDeckProps) {
       {/* Minimalist Bottom Floating Dock */}
       <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4 print:hidden">
         <nav
-          aria-label="Slide and view controls"
-          className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-4 py-2 font-mono text-xs shadow-sm"
+          aria-label="Portfolio navigation dock"
+          className="pointer-events-auto inline-flex items-center gap-3 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-4 py-2 font-mono text-xs shadow-sm"
         >
           {viewMode === "slide" ? (
             <>
@@ -243,7 +243,46 @@ export function PortfolioDeck({ content }: PortfolioDeckProps) {
                 className="h-3.5 w-px bg-[var(--border-hairline)]"
               />
             </>
-          ) : null}
+          ) : (
+            <>
+              <div className="hidden items-center gap-3.5 sm:flex">
+                <a
+                  href="#projects"
+                  className="editorial-link-sweep text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                >
+                  Projects
+                </a>
+                <a
+                  href="#experience"
+                  className="editorial-link-sweep text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                >
+                  Experience
+                </a>
+                <a
+                  href="#skills"
+                  className="editorial-link-sweep text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                >
+                  Skills
+                </a>
+                <a
+                  href="#research"
+                  className="editorial-link-sweep text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                >
+                  Research
+                </a>
+                <a
+                  href="#contact"
+                  className="editorial-link-sweep text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                >
+                  Contact
+                </a>
+              </div>
+              <span
+                aria-hidden="true"
+                className="hidden h-3.5 w-px bg-[var(--border-hairline)] sm:inline-block"
+              />
+            </>
+          )}
 
           <button
             type="button"
@@ -251,7 +290,7 @@ export function PortfolioDeck({ content }: PortfolioDeckProps) {
               setViewMode((m) => (m === "slide" ? "scroll" : "slide"));
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className="inline-flex items-center gap-1.5 text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            className="dock-btn inline-flex items-center gap-1.5 text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
           >
             {viewMode === "slide" ? (
               <>

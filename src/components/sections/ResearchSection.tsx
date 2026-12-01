@@ -3,6 +3,7 @@ import { ArrowUpRight, BookOpen } from "lucide-react";
 import { researchPublication as defaultResearch } from "@/data";
 import type { ResearchPublication } from "@/types/portfolio";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 interface ResearchSectionProps {
   researchPublication?: ResearchPublication;
@@ -19,7 +20,8 @@ export function ResearchSection({
         subtitle="Peer-reviewed publication and verified technical certifications."
       />
 
-      <article className="rounded-lg border border-[var(--border-strong)] bg-[var(--ink-primary)] p-6 text-[var(--ink-on-accent)]">
+      <ScrollReveal>
+        <article className="editorial-card-lift rounded-lg border border-[var(--border-strong)] bg-[var(--ink-primary)] p-6 text-[var(--ink-on-accent)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--bg-canvas)]">
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
@@ -76,6 +78,7 @@ export function ResearchSection({
           ) : null}
         </div>
       </article>
+      </ScrollReveal>
     </section>
   );
 }

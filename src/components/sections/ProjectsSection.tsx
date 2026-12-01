@@ -5,6 +5,7 @@ import { projects as defaultProjects } from "@/data";
 import type { ProjectCategory, ProjectEntry } from "@/types/portfolio";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProjectCard } from "@/components/ui/ProjectCard";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 type FilterValue = "all" | ProjectCategory;
 
@@ -64,8 +65,10 @@ export function ProjectsSection({
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        {visibleProjects.map((project) => (
-          <ProjectCard key={project.slug} project={project} />
+        {visibleProjects.map((project, idx) => (
+          <ScrollReveal key={project.slug} delayMs={idx * 85}>
+            <ProjectCard project={project} />
+          </ScrollReveal>
         ))}
       </div>
     </section>
