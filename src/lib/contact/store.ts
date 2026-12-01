@@ -54,7 +54,9 @@ export async function deliverContactMessage(
 
   const resendApiKey = process.env.RESEND_API_KEY;
   const recipientEmail =
-    process.env.PORTFOLIO_ADMIN_EMAIL || "dharampatel8171@gmail.com";
+    process.env.RESEND_TO_EMAIL?.trim() ||
+    process.env.PORTFOLIO_ADMIN_EMAIL ||
+    "dharampatel8171@gmail.com";
 
   if (resendApiKey) {
     const response = await fetch("https://api.resend.com/emails", {
@@ -73,6 +75,14 @@ export async function deliverContactMessage(
     });
 
     if (!response.ok) {
+      const errText = await response.text().catch(() => "");
+      console.error(
+        `[portfolio:contact] Resend API error (${response.status}):`,
+        errText
+      );
+      if (storedInDb) {
+        return { deliveredVia: "neon", storedInDb: true };
+      }
       throw new Error(`Resend API error (${response.status})`);
     }
 

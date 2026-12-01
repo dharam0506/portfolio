@@ -18,6 +18,8 @@ interface HeroSectionProps {
   certificationsCount?: number;
   experienceCount?: number;
   onJumpToProjects?: () => void;
+  onJumpToExperience?: () => void;
+  onJumpToResearch?: () => void;
   onJumpToContact?: () => void;
 }
 
@@ -33,6 +35,8 @@ export function HeroSection({
   certificationsCount = defaultCertifications.length,
   experienceCount = defaultExperience.length,
   onJumpToProjects,
+  onJumpToExperience,
+  onJumpToResearch,
   onJumpToContact,
 }: HeroSectionProps) {
   const [phraseIdx, setPhraseIdx] = useState(0);
@@ -76,10 +80,30 @@ export function HeroSection({
   );
 
   const stats = [
-    { label: "Flagship Systems", value: `${projectsCount}` },
-    { label: "Research Paper", value: "JETIR" },
-    { label: "Certifications", value: `${certificationsCount}` },
-    { label: "Industry Roles", value: `${experienceCount}` },
+    {
+      label: "Flagship Systems",
+      value: `${projectsCount}`,
+      href: "#projects",
+      onJump: onJumpToProjects,
+    },
+    {
+      label: "Research Paper",
+      value: "JETIR",
+      href: "#research",
+      onJump: onJumpToResearch,
+    },
+    {
+      label: "Certifications",
+      value: `${certificationsCount}`,
+      href: "#certifications",
+      onJump: onJumpToResearch,
+    },
+    {
+      label: "Industry Roles",
+      value: `${experienceCount}`,
+      href: "#experience",
+      onJump: onJumpToExperience,
+    },
   ];
 
   return (
@@ -173,17 +197,28 @@ export function HeroSection({
 
         <dl className="mt-10 grid grid-cols-2 gap-3 text-left sm:grid-cols-4">
           {stats.map((item) => (
-            <div
+            <a
               key={item.label}
-              className="editorial-card-lift rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3"
+              href={item.href}
+              onClick={(e) => {
+                if (item.onJump) {
+                  e.preventDefault();
+                  item.onJump();
+                }
+              }}
+              className="editorial-card-lift group block rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3"
             >
-              <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
-                {item.label}
+              <dt className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                <span>{item.label}</span>
+                <ArrowUpRight
+                  className="editorial-arrow h-3 w-3 opacity-60 group-hover:opacity-100"
+                  aria-hidden="true"
+                />
               </dt>
               <dd className="mt-1 font-serif text-2xl font-medium text-[var(--ink-primary)] tabular-nums">
                 {item.value}
               </dd>
-            </div>
+            </a>
           ))}
         </dl>
 
