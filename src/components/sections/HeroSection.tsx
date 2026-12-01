@@ -17,6 +17,8 @@ interface HeroSectionProps {
   projectsCount?: number;
   certificationsCount?: number;
   experienceCount?: number;
+  onJumpToProjects?: () => void;
+  onJumpToContact?: () => void;
 }
 
 const ROLE_PHRASES = [
@@ -30,6 +32,8 @@ export function HeroSection({
   projectsCount = defaultProjects.length,
   certificationsCount = defaultCertifications.length,
   experienceCount = defaultExperience.length,
+  onJumpToProjects,
+  onJumpToContact,
 }: HeroSectionProps) {
   const [phraseIdx, setPhraseIdx] = useState(0);
   const [charCount, setCharCount] = useState(ROLE_PHRASES[0]!.length);
@@ -107,6 +111,12 @@ export function HeroSection({
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <a
             href="#projects"
+            onClick={(e) => {
+              if (onJumpToProjects) {
+                e.preventDefault();
+                onJumpToProjects();
+              }
+            }}
             className="editorial-card-lift inline-flex items-center gap-2 rounded bg-[var(--ink-primary)] px-4 py-2.5 text-sm font-medium text-[var(--ink-on-accent)]"
           >
             View Selected Work
@@ -121,6 +131,12 @@ export function HeroSection({
           </Link>
           <a
             href="#contact"
+            onClick={(e) => {
+              if (onJumpToContact) {
+                e.preventDefault();
+                onJumpToContact();
+              }
+            }}
             className="editorial-card-lift inline-flex items-center gap-2 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2.5 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
           >
             <Mail className="h-4 w-4" aria-hidden="true" />
