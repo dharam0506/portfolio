@@ -3,11 +3,6 @@ import { ArrowLeft } from "lucide-react";
 import { requirePortfolioSession } from "@/lib/auth/guard";
 import { isDatabaseConfigured } from "@/lib/db/neon";
 import { getPortfolioContent, listContactMessages } from "@/lib/content/store";
-import {
-  getContactEndpointSnapshot,
-  getDeploymentReadinessSnapshot,
-  getPortfolioInventorySnapshot,
-} from "@/lib/dashboard/diagnostics";
 import { DashboardEditor } from "@/components/dashboard/DashboardEditor";
 
 export const dynamic = "force-dynamic";
@@ -19,9 +14,6 @@ export default async function DashboardPage() {
   const messages = databaseConfigured
     ? await listContactMessages().catch(() => [])
     : [];
-  const inventory = getPortfolioInventorySnapshot();
-  const readiness = getDeploymentReadinessSnapshot();
-  const contact = getContactEndpointSnapshot();
 
   return (
     <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
@@ -38,8 +30,8 @@ export default async function DashboardPage() {
             Owner Portfolio Dashboard
           </h1>
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Edit portfolio content in Neon Postgres, read Contact Inbox
-            messages, and manage your Google session.
+            Edit portfolio content in Neon Postgres and read Contact Inbox
+            messages.
           </p>
         </div>
       </div>
@@ -50,11 +42,7 @@ export default async function DashboardPage() {
           initialSource={source}
           databaseConfigured={databaseConfigured}
           initialMessages={messages}
-          inventory={inventory}
-          readiness={readiness}
-          contact={contact}
           sessionEmail={session.sub}
-          sessionExpiresAt={new Date(session.exp * 1000).toISOString()}
         />
       </div>
     </main>

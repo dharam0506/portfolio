@@ -3,7 +3,7 @@ import type { EducationEntry } from "@/types/portfolio";
 export const educationEntries: EducationEntry[] = [
   {
     id: "msc-it",
-    degree: "M.Sc in Information Technology (M.Sc-IT)",
+    degree: "M.Sc in Information Technology (M.Sc-IT with Cybersecurity/AI)",
     institution: "SVKM's Usha Pravin Gandhi College of Arts, Science and Commerce",
     dates: "June 2026 – June 2028",
     location: "Mumbai, IN",

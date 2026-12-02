@@ -38,6 +38,6 @@ describe("Neon portfolio content schema & fallback", () => {
     const result = await getPortfolioContent();
     expect(result.source).toBe("default");
     expect(result.content.profile.name).toBe("Dharam Patel");
-    expect(result.content.projects).toHaveLength(4);
+    expect(result.content.projects).toHaveLength(5);
   });
 });

@@ -44,9 +44,10 @@ describe("Resume dataset integrity", () => {
     expect(experienceEntries[1]?.company).toBe("Ekraft");
   });
 
-  it("includes all 4 projects with exact GitHub repository URLs", () => {
-    expect(projects).toHaveLength(4);
+  it("includes all 5 projects with exact GitHub repository URLs", () => {
+    expect(projects).toHaveLength(5);
     expect(projects.map((p) => p.githubUrl)).toEqual([
+      "https://github.com/dharam0506",
       "https://github.com/dharam0506/hackk",
       "https://github.com/dharam0506/TradeLogX",
       "https://github.com/dharam0506/handwriting-synthesis",

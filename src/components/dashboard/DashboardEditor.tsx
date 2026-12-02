@@ -1,37 +1,25 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { LogOut } from "lucide-react";
 import type { PortfolioContent } from "@/lib/content/schema";
 import type { StoredContactMessage } from "@/lib/content/store";
-import type {
-  ContactEndpointSnapshot,
-  DeploymentReadinessSnapshot,
-  PortfolioInventorySnapshot,
-} from "@/lib/dashboard/diagnostics";
 import { EditorialBadge } from "@/components/ui/EditorialBadge";
-import { PortfolioInventoryPanel } from "./PortfolioInventoryPanel";
-import { DeploymentReadinessPanel } from "./DeploymentReadinessPanel";
-import { ContactStatusPanel } from "./ContactStatusPanel";
-import { SessionControlsPanel } from "./SessionControlsPanel";
 
 type TabId =
   | "profile"
   | "projects"
   | "experience"
   | "credentials"
-  | "inbox"
-  | "diagnostics";
+  | "inbox";
 
 interface DashboardEditorProps {
   initialContent: PortfolioContent;
   initialSource: "neon" | "default";
   databaseConfigured: boolean;
   initialMessages: StoredContactMessage[];
-  inventory: PortfolioInventorySnapshot;
-  readiness: DeploymentReadinessSnapshot;
-  contact: ContactEndpointSnapshot;
   sessionEmail: string;
-  sessionExpiresAt: string;
 }
 
 const TABS: { id: TabId; label: string }[] = [
@@ -40,7 +28,6 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "experience", label: "Experience & Skills" },
   { id: "credentials", label: "Research, Certs & Edu" },
   { id: "inbox", label: "Contact Inbox" },
-  { id: "diagnostics", label: "Diagnostics & Session" },
 ];
 
 export function DashboardEditor({
@@ -48,21 +35,29 @@ export function DashboardEditor({
   initialSource,
   databaseConfigured,
   initialMessages,
-  inventory,
-  readiness,
-  contact,
   sessionEmail,
-  sessionExpiresAt,
 }: DashboardEditorProps) {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabId>("profile");
   const [content, setContent] = useState<PortfolioContent>(initialContent);
   const [source, setSource] = useState<"neon" | "default">(initialSource);
   const [messages] = useState<StoredContactMessage[]>(initialMessages);
   const [saving, setSaving] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
     type: "success" | "error";
     text: string;
   } | null>(null);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      router.push("/login");
+      router.refresh();
+    }
+  }
 
   async function handleSave() {
     setSaving(true);
@@ -191,6 +186,16 @@ export function DashboardEditor({
             className="rounded bg-[var(--ink-primary)] px-4 py-1.5 font-mono text-xs font-medium text-[var(--ink-on-accent)] hover:opacity-90 disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save Changes"}
+          </button>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            title={`Signed in as ${sessionEmail}`}
+            className="inline-flex items-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 font-mono text-xs text-[var(--ink-primary)] hover:bg-[var(--bg-recessed)] disabled:opacity-50"
+          >
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            {signingOut ? "Signing Out..." : "Sign Out"}
           </button>
         </div>
       </div>
@@ -796,19 +801,6 @@ export function DashboardEditor({
             </div>
           )}
         </section>
-      ) : null}
-
-      {/* Tab 6: Diagnostics & Session */}
-      {activeTab === "diagnostics" ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <PortfolioInventoryPanel inventory={inventory} />
-          <DeploymentReadinessPanel readiness={readiness} />
-          <ContactStatusPanel contact={contact} />
-          <SessionControlsPanel
-            email={sessionEmail}
-            expiresAtIso={sessionExpiresAt}
-          />
-        </div>
       ) : null}
     </div>
   );

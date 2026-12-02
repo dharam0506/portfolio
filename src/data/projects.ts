@@ -2,6 +2,25 @@ import type { ProjectEntry } from "@/types/portfolio";
 
 export const projects: ProjectEntry[] = [
   {
+    slug: "mahakrushna-goseva",
+    title: "MahaKrushna Goseva: Donation Website",
+    shortTitle: "MahaKrushna Goseva",
+    date: "2026",
+    category: "full-stack",
+    stack: ["Razorpay", "Resend", "Neon PostgreSQL", "Hostinger"],
+    githubUrl: "https://github.com/dharam0506",
+    summary:
+      "Production client donation platform for cow welfare initiatives featuring Razorpay payment processing, automated Resend donor receipts, and Neon PostgreSQL transaction persistence.",
+    metrics: ["Razorpay Gateway", "Neon PostgreSQL", "Resend Receipts"],
+    highlights: [
+      "Developed and deployed a client website for online donations and cow welfare initiatives.",
+      "Integrated Razorpay Payment Gateway to accept and process online donation payments.",
+      "Implemented automated donation receipt emails using Resend, sending confirmations to donors after successful payments.",
+      "Integrated Neon PostgreSQL to store and manage donor and donation transaction data.",
+      "Deployed the production website on Hostinger, making the platform publicly accessible.",
+    ],
+  },
+  {
     slug: "bi-kitchen",
     title: "BI-Kitchen: Multi-Agent F&B BI Platform",
     shortTitle: "BI-Kitchen",
