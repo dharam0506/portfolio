@@ -14,11 +14,21 @@ describe("session JWT and redirect sanitization", () => {
     process.env.AUTH_SESSION_SECRET = originalSecret;
   });
 
-  it("signs and verifies a valid session token", async () => {
-    const token = await signSessionToken("dharampatel8171@gmail.com");
-    const session = await verifySessionToken(token);
-    expect(session?.sub).toBe("dharampatel8171@gmail.com");
-    expect(typeof session?.exp).toBe("number");
+  it("signs and verifies owner and visitor session tokens", async () => {
+    const ownerToken = await signSessionToken(
+      "dharampatel8171@gmail.com",
+      "owner",
+      "Dharam Patel"
+    );
+    const ownerSession = await verifySessionToken(ownerToken);
+    expect(ownerSession?.sub).toBe("dharampatel8171@gmail.com");
+    expect(ownerSession?.role).toBe("owner");
+    expect(ownerSession?.name).toBe("Dharam Patel");
+
+    const visitorToken = await signSessionToken("visitor@example.com", "visitor");
+    const visitorSession = await verifySessionToken(visitorToken);
+    expect(visitorSession?.sub).toBe("visitor@example.com");
+    expect(visitorSession?.role).toBe("visitor");
   });
 
   it("rejects tampered tokens", async () => {
@@ -29,9 +39,9 @@ describe("session JWT and redirect sanitization", () => {
 
   it("blocks open-redirect paths in sanitizeNextPath", () => {
     expect(sanitizeNextPath("/dashboard")).toBe("/dashboard");
-    expect(sanitizeNextPath("//evil.com")).toBe("/dashboard");
-    expect(sanitizeNextPath("https://evil.com")).toBe("/dashboard");
-    expect(sanitizeNextPath("/\\evil.com")).toBe("/dashboard");
-    expect(sanitizeNextPath(undefined)).toBe("/dashboard");
+    expect(sanitizeNextPath("//evil.com")).toBe("/resume");
+    expect(sanitizeNextPath("https://evil.com")).toBe("/resume");
+    expect(sanitizeNextPath("/\\evil.com")).toBe("/resume");
+    expect(sanitizeNextPath(undefined)).toBe("/resume");
   });
 });

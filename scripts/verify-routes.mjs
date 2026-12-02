@@ -2,7 +2,6 @@ const baseUrl = process.env.VERIFY_BASE_URL || "http://127.0.0.1:3000";
 
 const publicRoutes = [
   "/",
-  "/resume",
   "/projects/bi-kitchen",
   "/projects/tradelogx",
   "/projects/handwriting-synthesis",

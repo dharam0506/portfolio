@@ -6,7 +6,7 @@ import { getPortfolioSession, sanitizeNextPath } from "@/lib/auth/guard";
 import { LoginForm } from "@/components/auth/LoginForm";
 
 export const metadata: Metadata = {
-  title: "Owner Login — Dharam Patel",
+  title: "Sign In — Dharam Patel",
   robots: { index: false, follow: false },
 };
 
@@ -18,11 +18,15 @@ interface LoginPageProps {
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const { next, error } = await searchParams;
-  const safeNext = sanitizeNextPath(next);
   const existingSession = await getPortfolioSession();
+  const defaultTarget =
+    existingSession?.role === "owner" ? "/dashboard" : "/resume";
+  const safeNext = sanitizeNextPath(next, defaultTarget);
 
-  if (existingSession) {
-    redirect(safeNext);
+  if (existingSession && !error) {
+    if (!(safeNext.startsWith("/dashboard") && existingSession.role !== "owner")) {
+      redirect(safeNext);
+    }
   }
 
   return (
@@ -39,16 +43,16 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <div className="mt-8 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-7">
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            Protected Owner Access
+            Google Sign-In
           </div>
 
           <h1 className="mt-3 font-serif text-3xl font-medium tracking-tight text-[var(--ink-primary)]">
-            Portfolio Console
+            Access Resume &amp; Console
           </h1>
 
           <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
-            Sign in with your authorized Google account to inspect portfolio
-            inventory, deployment readiness, and contact endpoint status.
+            Sign in with Google to view and print the full resume, or sign in as
+            the portfolio owner to manage content.
           </p>
 
           <div className="mt-6 border-t border-[var(--border-hairline)] pt-6">

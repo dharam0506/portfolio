@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { requirePortfolioSession } from "@/lib/auth/guard";
+import { requireOwnerSession } from "@/lib/auth/guard";
 import { isDatabaseConfigured } from "@/lib/db/neon";
 import { getPortfolioContent, listContactMessages } from "@/lib/content/store";
 import { DashboardEditor } from "@/components/dashboard/DashboardEditor";
@@ -8,7 +8,7 @@ import { DashboardEditor } from "@/components/dashboard/DashboardEditor";
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const session = await requirePortfolioSession("/dashboard");
+  const session = await requireOwnerSession("/dashboard");
   const { content, source } = await getPortfolioContent();
   const databaseConfigured = isDatabaseConfigured();
   const messages = databaseConfigured

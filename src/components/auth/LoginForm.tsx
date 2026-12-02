@@ -7,12 +7,13 @@ const ERROR_MESSAGES: Record<string, string> = {
   not_configured:
     "Google OAuth environment variables are not configured on the server yet.",
   google_denied: "Google sign-in was cancelled or denied.",
-  invalid_state: "Security check failed (expired or invalid OAuth state). Please try again.",
+  invalid_state:
+    "Security check failed (expired or invalid OAuth state). Please try again.",
   invalid_callback: "Incomplete response from Google. Please try again.",
   token_exchange_failed: "Unable to complete Google token exchange.",
   userinfo_failed: "Unable to verify Google account profile.",
-  unauthorized_email:
-    "This Google account is not authorized to access the owner dashboard.",
+  owner_only:
+    "You are signed in as a visitor. Only the portfolio owner can access /dashboard — you can view the full resume at /resume.",
   oauth_error: "Unexpected error during Google sign-in. Please try again.",
 };
 
@@ -49,8 +50,9 @@ export function LoginForm({ nextPath, errorCode }: LoginFormProps) {
       </a>
 
       <p className="font-mono text-[11px] leading-relaxed text-[var(--ink-muted)]">
-        Access is restricted to the verified owner email configured in{" "}
-        <code>PORTFOLIO_ADMIN_EMAIL</code>.
+        Sign in with any verified Google account to view the full print-ready
+        resume. Owner dashboard access remains restricted to{" "}
+        <code>Dharam Patel</code>.
       </p>
     </div>
   );

@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
-import type { PortfolioSession } from "./types";
+import type { PortfolioSession, SessionRole } from "./types";
 
 export const SESSION_TTL_SECONDS = 28800; // 8 hours
 
@@ -17,7 +17,11 @@ function getSessionSecretKey(): Uint8Array | null {
   return new TextEncoder().encode(secret);
 }
 
-export async function signSessionToken(email: string): Promise<string> {
+export async function signSessionToken(
+  email: string,
+  role: SessionRole = "owner",
+  name?: string
+): Promise<string> {
   const key = getSessionSecretKey();
   if (!key) {
     throw new Error(
@@ -25,7 +29,7 @@ export async function signSessionToken(email: string): Promise<string> {
     );
   }
 
-  return new SignJWT({ sub: email })
+  return new SignJWT({ sub: email, role, ...(name ? { name } : {}) })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${SESSION_TTL_SECONDS}s`)
@@ -52,8 +56,15 @@ export async function verifySessionToken(
       return null;
     }
 
+    const role: SessionRole =
+      payload.role === "owner" || payload.role === "visitor"
+        ? payload.role
+        : "visitor";
+
     return {
       sub: payload.sub,
+      role,
+      name: typeof payload.name === "string" ? payload.name : undefined,
       iat: payload.iat,
       exp: payload.exp,
     };

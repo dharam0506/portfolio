@@ -20,12 +20,32 @@ export async function middleware(request: NextRequest) {
         NextResponse.json({ error: "Unauthorized" }, { status: 401 })
       );
     }
+    if (session.role !== "owner") {
+      return applyPrivateSecurityHeaders(
+        NextResponse.json({ error: "Forbidden" }, { status: 403 })
+      );
+    }
     return applyPrivateSecurityHeaders(NextResponse.next());
   }
 
   if (pathname.startsWith("/dashboard")) {
     if (!session) {
-      const requested = sanitizeNextPath(`${pathname}${search}`);
+      const requested = sanitizeNextPath(`${pathname}${search}`, "/dashboard");
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("next", requested);
+      return applyPrivateSecurityHeaders(NextResponse.redirect(loginUrl));
+    }
+    if (session.role !== "owner") {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("error", "owner_only");
+      return applyPrivateSecurityHeaders(NextResponse.redirect(loginUrl));
+    }
+    return applyPrivateSecurityHeaders(NextResponse.next());
+  }
+
+  if (pathname.startsWith("/resume")) {
+    if (!session) {
+      const requested = sanitizeNextPath(`${pathname}${search}`, "/resume");
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("next", requested);
       return applyPrivateSecurityHeaders(NextResponse.redirect(loginUrl));
@@ -34,10 +54,17 @@ export async function middleware(request: NextRequest) {
   }
 
   if (pathname === "/login") {
-    if (session) {
+    const errorParam = request.nextUrl.searchParams.get("error");
+    if (session && !errorParam) {
+      const defaultTarget =
+        session.role === "owner" ? "/dashboard" : "/resume";
       const nextParam = sanitizeNextPath(
-        request.nextUrl.searchParams.get("next")
+        request.nextUrl.searchParams.get("next"),
+        defaultTarget
       );
+      if (nextParam.startsWith("/dashboard") && session.role !== "owner") {
+        return applyPrivateSecurityHeaders(NextResponse.next());
+      }
       return applyPrivateSecurityHeaders(
         NextResponse.redirect(new URL(nextParam, request.url))
       );
@@ -49,5 +76,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/api/dashboard/:path*", "/login"],
+  matcher: ["/dashboard/:path*", "/api/dashboard/:path*", "/resume", "/login"],
 };

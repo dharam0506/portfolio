@@ -2,17 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getPortfolioContent } from "@/lib/content/store";
+import { requirePortfolioSession } from "@/lib/auth/guard";
 import { PrintResumeButton } from "@/components/ui/PrintResumeButton";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Resume — Dharam Patel",
   description:
     "Print-ready resume of Dharam Patel: Technical Skills, Education, Research Publication, Certifications, Experience, and Projects.",
+  robots: { index: false, follow: false },
 };
 
 export default async function ResumePage() {
+  await requirePortfolioSession("/resume");
   const { content } = await getPortfolioContent();
   const {
     profile,

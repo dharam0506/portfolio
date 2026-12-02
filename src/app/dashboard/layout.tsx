@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { requirePortfolioSession } from "@/lib/auth/guard";
+import { requireOwnerSession } from "@/lib/auth/guard";
 
 export const metadata: Metadata = {
   title: "Owner Dashboard — Dharam Patel",
@@ -14,7 +14,7 @@ export default async function DashboardLayout({
 }: {
   children: ReactNode;
 }) {
-  await requirePortfolioSession("/dashboard");
+  await requireOwnerSession("/dashboard");
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)]">

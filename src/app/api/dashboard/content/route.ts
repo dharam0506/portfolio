@@ -23,6 +23,9 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (session.role !== "owner") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   const { content, source } = await getPortfolioContent();
   return NextResponse.json(
@@ -43,6 +46,9 @@ export async function PUT(request: Request) {
   const session = await getPortfolioSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (session.role !== "owner") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   if (!isDatabaseConfigured()) {
@@ -91,6 +97,9 @@ export async function DELETE(request: Request) {
   const session = await getPortfolioSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (session.role !== "owner") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   if (!isDatabaseConfigured()) {

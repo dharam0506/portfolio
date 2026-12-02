@@ -21,6 +21,7 @@ interface GoogleTokenResponse {
 interface GoogleUserInfo {
   email?: string;
   email_verified?: boolean;
+  name?: string;
 }
 
 function redirectWithError(requestUrl: string, errorCode: string): NextResponse {
@@ -94,12 +95,26 @@ export async function GET(request: NextRequest) {
     }
 
     const userInfo = (await userRes.json()) as GoogleUserInfo;
-    if (!isAllowedAdminEmail(userInfo.email, userInfo.email_verified)) {
-      return redirectWithError(request.url, "unauthorized_email");
+    if (!userInfo.email || !userInfo.email_verified) {
+      return redirectWithError(request.url, "userinfo_failed");
     }
 
-    const sessionToken = await signSessionToken(userInfo.email!.toLowerCase());
-    const safeNext = sanitizeNextPath(storedState.next);
+    const isOwner = isAllowedAdminEmail(userInfo.email, userInfo.email_verified);
+    const role = isOwner ? "owner" : "visitor";
+    const sessionToken = await signSessionToken(
+      userInfo.email.toLowerCase(),
+      role,
+      userInfo.name
+    );
+
+    let safeNext = sanitizeNextPath(
+      storedState.next,
+      isOwner ? "/dashboard" : "/resume"
+    );
+    if (!isOwner && safeNext.startsWith("/dashboard")) {
+      safeNext = "/resume";
+    }
+
     const response = NextResponse.redirect(new URL(safeNext, request.url));
     response.cookies.set(OAUTH_STATE_COOKIE, "", getSessionCookieOptions(0));
     response.cookies.set(

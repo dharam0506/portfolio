@@ -9,6 +9,8 @@ export async function GET() {
     ? {
         authenticated: true,
         email: session.sub,
+        role: session.role,
+        name: session.name,
         expiresAt: new Date(session.exp * 1000).toISOString(),
       }
     : { authenticated: false };

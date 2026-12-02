@@ -5,7 +5,7 @@ import type { PortfolioSession } from "./types";
 
 export function sanitizeNextPath(
   nextPath: string | null | undefined,
-  fallback = "/dashboard"
+  fallback = "/resume"
 ): string {
   if (!nextPath) return fallback;
   if (!nextPath.startsWith("/")) return fallback;
@@ -22,12 +22,29 @@ export async function getPortfolioSession(): Promise<PortfolioSession | null> {
 }
 
 export async function requirePortfolioSession(
-  redirectNext = "/dashboard"
+  redirectNext = "/resume"
 ): Promise<PortfolioSession> {
   const session = await getPortfolioSession();
   if (!session) {
-    const safeNext = sanitizeNextPath(redirectNext);
+    const safeNext = sanitizeNextPath(redirectNext, "/resume");
     redirect(`/login?next=${encodeURIComponent(safeNext)}`);
   }
+  return session;
+}
+
+export async function requireOwnerSession(
+  redirectNext = "/dashboard"
+): Promise<PortfolioSession> {
+  const session = await requirePortfolioSession(redirectNext);
+  const adminEmail = process.env.PORTFOLIO_ADMIN_EMAIL?.trim().toLowerCase();
+
+  if (
+    session.role !== "owner" ||
+    !adminEmail ||
+    session.sub.toLowerCase() !== adminEmail
+  ) {
+    redirect("/login?error=owner_only");
+  }
+
   return session;
 }
