@@ -16,7 +16,7 @@ type TabId =
 
 interface DashboardEditorProps {
   initialContent: PortfolioContent;
-  initialSource: "neon" | "default";
+  initialSource: "firestore" | "default";
   databaseConfigured: boolean;
   initialMessages: StoredContactMessage[];
   sessionEmail: string;
@@ -40,7 +40,7 @@ export function DashboardEditor({
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabId>("profile");
   const [content, setContent] = useState<PortfolioContent>(initialContent);
-  const [source, setSource] = useState<"neon" | "default">(initialSource);
+  const [source, setSource] = useState<"firestore" | "default">(initialSource);
   const [messages] = useState<StoredContactMessage[]>(initialMessages);
   const [saving, setSaving] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -81,10 +81,10 @@ export function DashboardEditor({
         return;
       }
       setContent(data.content);
-      setSource("neon");
+      setSource("firestore");
       setStatusMessage({
         type: "success",
-        text: "Saved to Neon Postgres and revalidated public pages.",
+        text: "Saved to Cloud Firestore and revalidated public pages.",
       });
     } catch {
       setStatusMessage({
@@ -163,10 +163,12 @@ export function DashboardEditor({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
         <div className="flex flex-wrap items-center gap-2">
           <EditorialBadge variant={databaseConfigured ? "solid" : "outline"}>
-            {databaseConfigured ? "Neon Postgres Connected" : "DATABASE_URL Missing"}
+            {databaseConfigured
+              ? "Cloud Firestore Connected"
+              : "Firebase Admin Missing"}
           </EditorialBadge>
           <EditorialBadge variant="recessed">
-            Source: {source === "neon" ? "Neon DB" : "Resume Defaults"}
+            Source: {source === "firestore" ? "Firestore" : "Resume Defaults"}
           </EditorialBadge>
         </div>
 
@@ -202,8 +204,10 @@ export function DashboardEditor({
 
       {!databaseConfigured ? (
         <p className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-3 font-mono text-xs text-[var(--ink-secondary)]">
-          Add <code>DATABASE_URL</code> (Neon Postgres) to <code>.env.local</code>{" "}
-          or Vercel Environment Variables to enable saving edits and storing
+          Add your Firebase Admin credentials (<code>FIREBASE_PROJECT_ID</code>,{" "}
+          <code>FIREBASE_CLIENT_EMAIL</code>,{" "}
+          <code>FIREBASE_PRIVATE_KEY</code>) to <code>.env.local</code> or
+          Vercel Environment Variables to enable saving edits and storing
           Contact Inbox messages.
         </p>
       ) : null}
@@ -776,7 +780,7 @@ export function DashboardEditor({
           {messages.length === 0 ? (
             <p className="mt-3 text-sm text-[var(--ink-secondary)]">
               No messages stored yet. Submissions from your public Contact Form
-              appear here once <code>DATABASE_URL</code> is connected.
+              appear here once Firebase Cloud Firestore is connected.
             </p>
           ) : (
             <div className="mt-4 divide-y divide-[var(--border-hairline)]">

@@ -28,9 +28,10 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# Env files
+# Env files & Firebase service account keys
 .env
 .env*.local
+*-firebase-adminsdk-*.json
 
 # Vercel
 .vercel

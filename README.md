@@ -1,14 +1,14 @@
 # Dharam Patel — Portfolio Website
 
-Personal engineering portfolio built with **Next.js 15 (App Router)**, **TypeScript**, and **Tailwind CSS v4**, styled in an editorial **Sand Beige (`#E8DCC4`) & Forest Green (`#1F3D2B`)** palette, with **Google OAuth 2.0** protection on `/login` and `/dashboard` and zero-config readiness for **Vercel Free (Hobby)**.
+Personal engineering portfolio built with **Next.js 15 (App Router)**, **TypeScript**, and **Tailwind CSS v4**, styled in an editorial **Sand Beige (`#E8DCC4`) & Forest Green (`#1F3D2B`)** palette, with **Firebase Authentication (Google Sign-In)** + **Cloud Firestore** storage and zero-config readiness for **Vercel Free (Hobby)**.
 
 ## Routes
 
 - `/` — Editorial portfolio monograph (`01` Overview through `07` Contact)
-- `/projects/[slug]` — Static case studies (`bi-kitchen`, `tradelogx`, `handwriting-synthesis`, `legal-ai`)
-- `/resume` — Print-ready resume view (`Print / Save PDF`)
-- `/login` — Google OAuth 2.0 owner login (`noindex, nofollow`)
-- `/dashboard` — Protected owner console (inventory, env readiness, contact status, session controls)
+- `/projects/[slug]` — Static case studies (`bi-kitchen`, `tradelogx`, `handwriting-synthesis`, `legal-ai`, `stock-market-prediction`)
+- `/resume` — Signed-in Google user resume view (`Print / Save PDF`)
+- `/login` — Firebase Google Sign-In (`noindex, nofollow`)
+- `/dashboard` — Protected owner console (CMS editor, Contact Inbox, inventory, env readiness)
 - `/robots.txt`, `/sitemap.xml`, `/opengraph-image` — SEO & social metadata
 
 ## Local Setup (VS Code)
@@ -18,25 +18,18 @@ Personal engineering portfolio built with **Next.js 15 (App Router)**, **TypeScr
    npm install
    ```
 
-2. Create a Google OAuth 2.0 Client ID in **Google Cloud Console** (Web application):
-   - Add Authorized redirect URIs:
-     - `http://localhost:3000/api/auth/google/callback`
-     - `https://your-vercel-domain.vercel.app/api/auth/google/callback`
+2. Create a **Firebase** project in **Firebase Console**:
+   - Enable **Authentication -> Sign-in method -> Google**
+   - Add Authorized domains: `localhost` and your Vercel domain (`dharampatell.vercel.app`)
+   - Create a **Cloud Firestore** database
+   - Copy Web Config (`NEXT_PUBLIC_FIREBASE_*`) and Service Account (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`)
 
 3. Generate a 64-character hex session secret:
    ```powershell
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    ```
 
-4. Copy `.env.example` to `.env.local` and fill in:
-   ```env
-   GOOGLE_CLIENT_ID=...
-   GOOGLE_CLIENT_SECRET=...
-   PORTFOLIO_ADMIN_EMAIL=your-owner-email@gmail.com
-   AUTH_SESSION_SECRET=...
-   NEXT_PUBLIC_SITE_URL=http://localhost:3000
-   DATABASE_URL=postgresql://...neon.tech/neondb?sslmode=require
-   ```
+4. Copy `.env.example` to `.env.local` and fill in your Firebase, `PORTFOLIO_ADMIN_EMAIL`, `AUTH_SESSION_SECRET`, and `NEXT_PUBLIC_SITE_URL` values.
 
 5. Start the development server:
    ```powershell

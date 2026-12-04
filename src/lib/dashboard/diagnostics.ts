@@ -62,13 +62,33 @@ export function getDeploymentReadinessSnapshot(): DeploymentReadinessSnapshot {
   return {
     envFlags: [
       {
-        label: "GOOGLE_CLIENT_ID",
-        configured: Boolean(process.env.GOOGLE_CLIENT_ID?.trim()),
+        label: "NEXT_PUBLIC_FIREBASE_API_KEY",
+        configured: Boolean(process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim()),
         required: true,
       },
       {
-        label: "GOOGLE_CLIENT_SECRET",
-        configured: Boolean(process.env.GOOGLE_CLIENT_SECRET?.trim()),
+        label: "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN",
+        configured: Boolean(process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim()),
+        required: true,
+      },
+      {
+        label: "NEXT_PUBLIC_FIREBASE_PROJECT_ID",
+        configured: Boolean(process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim()),
+        required: true,
+      },
+      {
+        label: "FIREBASE_PROJECT_ID (Admin)",
+        configured: Boolean(process.env.FIREBASE_PROJECT_ID?.trim()),
+        required: true,
+      },
+      {
+        label: "FIREBASE_CLIENT_EMAIL (Admin)",
+        configured: Boolean(process.env.FIREBASE_CLIENT_EMAIL?.trim()),
+        required: true,
+      },
+      {
+        label: "FIREBASE_PRIVATE_KEY (Admin)",
+        configured: Boolean(process.env.FIREBASE_PRIVATE_KEY?.trim()),
         required: true,
       },
       {
@@ -80,11 +100,6 @@ export function getDeploymentReadinessSnapshot(): DeploymentReadinessSnapshot {
         label: "AUTH_SESSION_SECRET (≥32 chars)",
         configured: (process.env.AUTH_SESSION_SECRET?.length ?? 0) >= 32,
         required: true,
-      },
-      {
-        label: "DATABASE_URL (Neon Postgres)",
-        configured: Boolean(process.env.DATABASE_URL?.trim()),
-        required: false,
       },
       {
         label: "NEXT_PUBLIC_SITE_URL",

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPortfolioSession } from "@/lib/auth/guard";
-import { isDatabaseConfigured } from "@/lib/db/neon";
+import { isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { listContactMessages } from "@/lib/content/store";
 
 export async function GET() {
@@ -12,7 +12,7 @@ export async function GET() {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  if (!isDatabaseConfigured()) {
+  if (!isFirebaseAdminConfigured()) {
     return NextResponse.json(
       { messages: [], databaseConfigured: false },
       { headers: { "Cache-Control": "no-store, private" } }

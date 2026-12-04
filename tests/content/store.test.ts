@@ -5,11 +5,15 @@ import {
   getPortfolioContent,
 } from "@/lib/content/store";
 
-describe("Neon portfolio content schema & fallback", () => {
-  const originalDbUrl = process.env.DATABASE_URL;
+describe("Firestore portfolio content schema & fallback", () => {
+  const originalProjectId = process.env.FIREBASE_PROJECT_ID;
+  const originalClientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+  const originalPrivateKey = process.env.FIREBASE_PRIVATE_KEY;
 
   afterEach(() => {
-    process.env.DATABASE_URL = originalDbUrl;
+    process.env.FIREBASE_PROJECT_ID = originalProjectId;
+    process.env.FIREBASE_CLIENT_EMAIL = originalClientEmail;
+    process.env.FIREBASE_PRIVATE_KEY = originalPrivateKey;
   });
 
   it("validates the default resume dataset cleanly", () => {
@@ -33,8 +37,10 @@ describe("Neon portfolio content schema & fallback", () => {
     expect(parsed.success).toBe(false);
   });
 
-  it("falls back to default resume content when DATABASE_URL is unset", async () => {
-    delete process.env.DATABASE_URL;
+  it("falls back to default resume content when Firebase Admin is unset", async () => {
+    delete process.env.FIREBASE_PROJECT_ID;
+    delete process.env.FIREBASE_CLIENT_EMAIL;
+    delete process.env.FIREBASE_PRIVATE_KEY;
     const result = await getPortfolioContent();
     expect(result.source).toBe("default");
     expect(result.content.profile.name).toBe("Dharam Patel");

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { requireOwnerSession } from "@/lib/auth/guard";
-import { isDatabaseConfigured } from "@/lib/db/neon";
+import { isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { getPortfolioContent, listContactMessages } from "@/lib/content/store";
 import { DashboardEditor } from "@/components/dashboard/DashboardEditor";
 
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage() {
   const session = await requireOwnerSession("/dashboard");
   const { content, source } = await getPortfolioContent();
-  const databaseConfigured = isDatabaseConfigured();
+  const databaseConfigured = isFirebaseAdminConfigured();
   const messages = databaseConfigured
     ? await listContactMessages().catch(() => [])
     : [];
@@ -30,7 +30,7 @@ export default async function DashboardPage() {
             Owner Portfolio Dashboard
           </h1>
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Edit portfolio content in Neon Postgres and read Contact Inbox
+            Edit portfolio content in Cloud Firestore and read Contact Inbox
             messages.
           </p>
         </div>

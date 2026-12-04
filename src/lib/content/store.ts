@@ -8,14 +8,17 @@ import {
   skillCategories,
 } from "@/data";
 import {
-  ensurePortfolioTables,
-  getSql,
-  isDatabaseConfigured,
-} from "@/lib/db/neon";
+  getAdminDb,
+  isFirebaseAdminConfigured,
+} from "@/lib/firebase/admin";
 import { portfolioContentSchema, type PortfolioContent } from "./schema";
 
+const CONTENT_COLLECTION = "portfolio_content";
+const CONTENT_DOC_ID = "main";
+const MESSAGES_COLLECTION = "contact_messages";
+
 export interface StoredContactMessage {
-  id: number;
+  id: string;
   name: string;
   email: string;
   subject: string;
@@ -37,31 +40,32 @@ export function getDefaultPortfolioContent(): PortfolioContent {
 
 export async function getPortfolioContent(): Promise<{
   content: PortfolioContent;
-  source: "neon" | "default";
+  source: "firestore" | "default";
 }> {
   const fallback = getDefaultPortfolioContent();
 
-  if (!isDatabaseConfigured()) {
+  if (!isFirebaseAdminConfigured()) {
     return { content: fallback, source: "default" };
   }
 
   try {
-    await ensurePortfolioTables();
-    const sql = getSql();
-    const rows = (await sql`
-      SELECT data FROM portfolio_content WHERE id = 'main' LIMIT 1
-    `) as { data: unknown }[];
+    const db = await getAdminDb();
+    const snap = await db
+      .collection(CONTENT_COLLECTION)
+      .doc(CONTENT_DOC_ID)
+      .get();
 
-    if (!rows[0]?.data) {
+    if (!snap.exists) {
       return { content: fallback, source: "default" };
     }
 
-    const parsed = portfolioContentSchema.safeParse(rows[0].data);
+    const data = snap.data()?.data;
+    const parsed = portfolioContentSchema.safeParse(data);
     if (!parsed.success) {
       return { content: fallback, source: "default" };
     }
 
-    return { content: parsed.data, source: "neon" };
+    return { content: parsed.data, source: "firestore" };
   } catch {
     return { content: fallback, source: "default" };
   }
@@ -70,32 +74,31 @@ export async function getPortfolioContent(): Promise<{
 export async function savePortfolioContent(
   input: PortfolioContent
 ): Promise<PortfolioContent> {
-  if (!isDatabaseConfigured()) {
-    throw new Error("DATABASE_URL is not configured.");
+  if (!isFirebaseAdminConfigured()) {
+    throw new Error("Firebase Admin is not configured.");
   }
 
   const validated = portfolioContentSchema.parse(input);
-  await ensurePortfolioTables();
-  const sql = getSql();
+  const db = await getAdminDb();
 
-  await sql`
-    INSERT INTO portfolio_content (id, data, updated_at)
-    VALUES ('main', ${JSON.stringify(validated)}::jsonb, NOW())
-    ON CONFLICT (id) DO UPDATE
-    SET data = EXCLUDED.data, updated_at = NOW()
-  `;
+  await db
+    .collection(CONTENT_COLLECTION)
+    .doc(CONTENT_DOC_ID)
+    .set({
+      data: validated,
+      updatedAt: new Date().toISOString(),
+    });
 
   return validated;
 }
 
 export async function resetPortfolioContent(): Promise<PortfolioContent> {
-  if (!isDatabaseConfigured()) {
-    throw new Error("DATABASE_URL is not configured.");
+  if (!isFirebaseAdminConfigured()) {
+    throw new Error("Firebase Admin is not configured.");
   }
 
-  await ensurePortfolioTables();
-  const sql = getSql();
-  await sql`DELETE FROM portfolio_content WHERE id = 'main'`;
+  const db = await getAdminDb();
+  await db.collection(CONTENT_COLLECTION).doc(CONTENT_DOC_ID).delete();
 
   return getDefaultPortfolioContent();
 }
@@ -103,35 +106,26 @@ export async function resetPortfolioContent(): Promise<PortfolioContent> {
 export async function listContactMessages(
   limit = 50
 ): Promise<StoredContactMessage[]> {
-  if (!isDatabaseConfigured()) {
+  if (!isFirebaseAdminConfigured()) {
     return [];
   }
 
-  await ensurePortfolioTables();
-  const sql = getSql();
-  const rows = (await sql`
-    SELECT id, name, email, subject, message, created_at
-    FROM contact_messages
-    ORDER BY created_at DESC
-    LIMIT ${limit}
-  `) as {
-    id: number;
-    name: string;
-    email: string;
-    subject: string;
-    message: string;
-    created_at: string | Date;
-  }[];
+  const db = await getAdminDb();
+  const snapshot = await db
+    .collection(MESSAGES_COLLECTION)
+    .orderBy("createdAt", "desc")
+    .limit(limit)
+    .get();
 
-  return rows.map((r) => ({
-    id: r.id,
-    name: r.name,
-    email: r.email,
-    subject: r.subject,
-    message: r.message,
-    createdAt:
-      r.created_at instanceof Date
-        ? r.created_at.toISOString()
-        : String(r.created_at),
-  }));
+  return snapshot.docs.map((doc: { id: string; data: () => Record<string, unknown> }) => {
+    const d = doc.data();
+    return {
+      id: doc.id,
+      name: String(d.name ?? ""),
+      email: String(d.email ?? ""),
+      subject: String(d.subject ?? ""),
+      message: String(d.message ?? ""),
+      createdAt: String(d.createdAt ?? ""),
+    };
+  });
 }

@@ -1,9 +1,8 @@
 import type { ContactPayload } from "./validation";
 import {
-  ensurePortfolioTables,
-  getSql,
-  isDatabaseConfigured,
-} from "@/lib/db/neon";
+  getAdminDb,
+  isFirebaseAdminConfigured,
+} from "@/lib/firebase/admin";
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 5;
@@ -35,20 +34,22 @@ export function checkContactRateLimit(clientKey: string): {
 
 export async function deliverContactMessage(
   payload: ContactPayload
-): Promise<{ deliveredVia: "resend" | "neon" | "log"; storedInDb: boolean }> {
+): Promise<{ deliveredVia: "resend" | "firestore" | "log"; storedInDb: boolean }> {
   let storedInDb = false;
 
-  if (isDatabaseConfigured()) {
+  if (isFirebaseAdminConfigured()) {
     try {
-      await ensurePortfolioTables();
-      const sql = getSql();
-      await sql`
-        INSERT INTO contact_messages (name, email, subject, message)
-        VALUES (${payload.name}, ${payload.email}, ${payload.subject}, ${payload.message})
-      `;
+      const db = await getAdminDb();
+      await db.collection("contact_messages").add({
+        name: payload.name,
+        email: payload.email,
+        subject: payload.subject,
+        message: payload.message,
+        createdAt: new Date().toISOString(),
+      });
       storedInDb = true;
     } catch (err) {
-      console.error("[portfolio:contact] Failed to store in Neon Postgres", err);
+      console.error("[portfolio:contact] Failed to store in Firestore", err);
     }
   }
 
@@ -81,7 +82,7 @@ export async function deliverContactMessage(
         errText
       );
       if (storedInDb) {
-        return { deliveredVia: "neon", storedInDb: true };
+        return { deliveredVia: "firestore", storedInDb: true };
       }
       throw new Error(`Resend API error (${response.status})`);
     }
@@ -90,7 +91,7 @@ export async function deliverContactMessage(
   }
 
   if (storedInDb) {
-    return { deliveredVia: "neon", storedInDb: true };
+    return { deliveredVia: "firestore", storedInDb: true };
   }
 
   console.info("[portfolio:contact] Message received (local/log mode)", {

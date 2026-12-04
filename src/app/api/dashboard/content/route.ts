@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getPortfolioSession } from "@/lib/auth/guard";
 import { verifyLoginOrigin } from "@/lib/auth/csrf";
-import { isDatabaseConfigured } from "@/lib/db/neon";
+import { isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { portfolioContentSchema } from "@/lib/content/schema";
 import {
   getPortfolioContent,
@@ -32,7 +32,7 @@ export async function GET() {
     {
       content,
       source,
-      databaseConfigured: isDatabaseConfigured(),
+      databaseConfigured: isFirebaseAdminConfigured(),
     },
     { headers: { "Cache-Control": "no-store, private" } }
   );
@@ -51,11 +51,11 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  if (!isDatabaseConfigured()) {
+  if (!isFirebaseAdminConfigured()) {
     return NextResponse.json(
       {
         error:
-          "DATABASE_URL is not configured. Add your Neon Postgres URL in .env.local or Vercel Environment Variables.",
+          "Firebase Admin credentials are not configured in .env.local or Vercel Environment Variables.",
       },
       { status: 503 }
     );
@@ -84,7 +84,7 @@ export async function PUT(request: Request) {
   revalidateAllPortfolioRoutes(saved.projects.map((p) => p.slug));
 
   return NextResponse.json(
-    { ok: true, content: saved, source: "neon" },
+    { ok: true, content: saved, source: "firestore" },
     { headers: { "Cache-Control": "no-store, private" } }
   );
 }
@@ -102,9 +102,9 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  if (!isDatabaseConfigured()) {
+  if (!isFirebaseAdminConfigured()) {
     return NextResponse.json(
-      { error: "DATABASE_URL is not configured." },
+      { error: "Firebase Admin SDK is not configured." },
       { status: 503 }
     );
   }
