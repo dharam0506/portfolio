@@ -1,3 +1,4 @@
+import { createRemoteJWKSet, jwtVerify } from "jose";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { verifyLoginOrigin } from "@/lib/auth/csrf";
@@ -8,10 +9,27 @@ import {
   getSessionCookieOptions,
   signSessionToken,
 } from "@/lib/auth/session";
-import {
-  getAdminAuth,
-  isFirebaseAdminConfigured,
-} from "@/lib/firebase/admin";
+
+const FIREBASE_JWKS = createRemoteJWKSet(
+  new URL(
+    "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
+  )
+);
+
+function getFirebaseProjectId(): string {
+  const raw = (
+    process.env.FIREBASE_PROJECT_ID ||
+    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||
+    ""
+  ).trim();
+  if (
+    (raw.startsWith('"') && raw.endsWith('"')) ||
+    (raw.startsWith("'") && raw.endsWith("'"))
+  ) {
+    return raw.slice(1, -1).trim();
+  }
+  return raw;
+}
 
 const firebaseLoginSchema = z.object({
   idToken: z.string().min(20, "Missing Firebase ID token."),
@@ -23,9 +41,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Forbidden origin." }, { status: 403 });
   }
 
-  if (!isFirebaseAdminConfigured()) {
+  const projectId = getFirebaseProjectId();
+  if (!projectId) {
     return NextResponse.json(
-      { error: "Firebase Admin credentials are not configured." },
+      { error: "Firebase project ID is not configured." },
       { status: 503 }
     );
   }
@@ -46,22 +65,29 @@ export async function POST(request: Request) {
   }
 
   try {
-    const adminAuth = await getAdminAuth();
-    const decoded = await adminAuth.verifyIdToken(parsed.data.idToken);
+    const { payload } = await jwtVerify(parsed.data.idToken, FIREBASE_JWKS, {
+      algorithms: ["RS256"],
+      issuer: `https://securetoken.google.com/${projectId}`,
+      audience: projectId,
+    });
 
-    if (!decoded.email || !decoded.email_verified) {
+    const email = typeof payload.email === "string" ? payload.email : "";
+    const emailVerified = payload.email_verified === true;
+    const subject = typeof payload.sub === "string" ? payload.sub : "";
+
+    if (!subject || !email || !emailVerified) {
       return NextResponse.json(
         { error: "Verified Google email is required." },
         { status: 401 }
       );
     }
 
-    const isOwner = isAllowedAdminEmail(decoded.email, decoded.email_verified);
+    const isOwner = isAllowedAdminEmail(email, emailVerified);
     const role = isOwner ? "owner" : "visitor";
-    const name = typeof decoded.name === "string" ? decoded.name : undefined;
+    const name = typeof payload.name === "string" ? payload.name : undefined;
 
     const sessionToken = await signSessionToken(
-      decoded.email.toLowerCase(),
+      email.toLowerCase(),
       role,
       name
     );
