@@ -10,9 +10,20 @@ export function isFirebaseAdminConfigured(): boolean {
   );
 }
 
+function stripSurroundingQuotes(value: string): string {
+  const trimmed = value.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1);
+  }
+  return trimmed;
+}
+
 function getPrivateKey(): string {
-  const raw = process.env.FIREBASE_PRIVATE_KEY ?? "";
-  return raw.replace(/\\n/g, "\n");
+  const raw = stripSurroundingQuotes(process.env.FIREBASE_PRIVATE_KEY ?? "");
+  return raw.replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n");
 }
 
 export async function getFirebaseAdminApp(): Promise<App> {
@@ -30,8 +41,8 @@ export async function getFirebaseAdminApp(): Promise<App> {
 
   return initializeApp({
     credential: cert({
-      projectId: process.env.FIREBASE_PROJECT_ID!.trim(),
-      clientEmail: process.env.FIREBASE_CLIENT_EMAIL!.trim(),
+      projectId: stripSurroundingQuotes(process.env.FIREBASE_PROJECT_ID!),
+      clientEmail: stripSurroundingQuotes(process.env.FIREBASE_CLIENT_EMAIL!),
       privateKey: getPrivateKey(),
     }),
   });

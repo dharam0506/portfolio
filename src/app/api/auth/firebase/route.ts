@@ -86,7 +86,8 @@ export async function POST(request: Request) {
     );
     response.headers.set("Cache-Control", "no-store, private");
     return response;
-  } catch {
+  } catch (err) {
+    console.error("[portfolio:auth] Firebase sign-in verification failed:", err);
     return NextResponse.json(
       { error: "Invalid or expired Firebase sign-in token." },
       { status: 401 }
