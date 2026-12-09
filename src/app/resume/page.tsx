@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { getPortfolioContent } from "@/lib/content/store";
 import { requirePortfolioSession } from "@/lib/auth/guard";
 import { PrintResumeButton } from "@/components/ui/PrintResumeButton";
+import { SignOutButton } from "@/components/auth/SignOutButton";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ResumePage() {
-  await requirePortfolioSession("/resume");
+  const session = await requirePortfolioSession("/resume");
   const { content } = await getPortfolioContent();
   const {
     profile,
@@ -28,7 +29,7 @@ export default async function ResumePage() {
   } = content;
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] px-4 py-8 text-[var(--ink-primary)] sm:px-8 print:bg-white print:p-0 print:text-black">
-      <div className="mx-auto mb-6 flex max-w-4xl items-center justify-between gap-4 print:hidden">
+      <div className="mx-auto mb-6 flex max-w-4xl flex-wrap items-center justify-between gap-4 print:hidden">
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--ink-muted)] underline-offset-4 hover:text-[var(--ink-primary)] hover:underline"
@@ -36,7 +37,13 @@ export default async function ResumePage() {
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to Portfolio
         </Link>
-        <PrintResumeButton />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="hidden font-mono text-[11px] text-[var(--ink-muted)] sm:inline">
+            {session.sub}
+          </span>
+          <PrintResumeButton />
+          <SignOutButton redirectTo="/" />
+        </div>
       </div>
 
       <article className="mx-auto max-w-4xl rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-10 print:max-w-none print:rounded-none print:border-0 print:bg-white print:p-0">

@@ -8,6 +8,7 @@ import {
   getGoogleAuthProvider,
   isFirebaseClientConfigured,
 } from "@/lib/firebase/client";
+import { SignOutButton } from "./SignOutButton";
 
 interface LoginFormProps {
   nextPath: string;
@@ -81,12 +82,21 @@ export function LoginForm({ nextPath, errorCode }: LoginFormProps) {
   return (
     <div className="space-y-4">
       {clientError ? (
-        <p
-          role="alert"
-          className="rounded border border-[var(--status-error)]/40 bg-[var(--bg-canvas)] px-3 py-2 font-mono text-xs text-[var(--status-error)]"
-        >
-          {clientError}
-        </p>
+        <div className="space-y-2.5">
+          <p
+            role="alert"
+            className="rounded border border-[var(--status-error)]/40 bg-[var(--bg-canvas)] px-3 py-2 font-mono text-xs text-[var(--status-error)]"
+          >
+            {clientError}
+          </p>
+          {errorCode === "owner_only" ? (
+            <SignOutButton
+              redirectTo="/login"
+              label="Sign out & switch account"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-xs text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-recessed)] disabled:opacity-50"
+            />
+          ) : null}
+        </div>
       ) : null}
 
       <button

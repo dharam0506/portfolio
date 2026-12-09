@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { profile } from "@/data";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
+import { AuthHeaderActions } from "@/components/auth/AuthHeaderActions";
 
 const navItems = [
   { label: "Projects", href: "/#projects" },
@@ -46,12 +47,7 @@ export function SiteHeader() {
           >
             Resume
           </Link>
-          <Link
-            href="/login"
-            className="rounded bg-[var(--ink-primary)] px-3 py-1.5 font-mono text-xs text-[var(--ink-on-accent)] transition-opacity hover:opacity-90"
-          >
-            Login
-          </Link>
+          <AuthHeaderActions />
         </div>
       </div>
     </header>
