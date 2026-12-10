@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import type { PortfolioContent } from "@/lib/content/schema";
 import type { StoredContactMessage } from "@/lib/content/store";
+import type { StoredUserResume } from "@/lib/ai/store";
 import { EditorialBadge } from "@/components/ui/EditorialBadge";
 
 type TabId =
@@ -12,13 +13,15 @@ type TabId =
   | "projects"
   | "experience"
   | "credentials"
-  | "inbox";
+  | "inbox"
+  | "resumes";
 
 interface DashboardEditorProps {
   initialContent: PortfolioContent;
   initialSource: "firestore" | "default";
   databaseConfigured: boolean;
   initialMessages: StoredContactMessage[];
+  initialUserResumes: StoredUserResume[];
   sessionEmail: string;
 }
 
@@ -28,6 +31,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "experience", label: "Experience & Skills" },
   { id: "credentials", label: "Research, Certs & Edu" },
   { id: "inbox", label: "Contact Inbox" },
+  { id: "resumes", label: "AI Resumes" },
 ];
 
 export function DashboardEditor({
@@ -35,6 +39,7 @@ export function DashboardEditor({
   initialSource,
   databaseConfigured,
   initialMessages,
+  initialUserResumes,
   sessionEmail,
 }: DashboardEditorProps) {
   const router = useRouter();
@@ -42,6 +47,7 @@ export function DashboardEditor({
   const [content, setContent] = useState<PortfolioContent>(initialContent);
   const [source, setSource] = useState<"firestore" | "default">(initialSource);
   const [messages] = useState<StoredContactMessage[]>(initialMessages);
+  const [userResumes] = useState<StoredUserResume[]>(initialUserResumes);
   const [saving, setSaving] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
@@ -799,6 +805,56 @@ export function DashboardEditor({
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--ink-primary)]">
                     {msg.message}
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : null}
+
+      {/* Tab 6: AI Resumes Built */}
+      {activeTab === "resumes" ? (
+        <section className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-serif text-xl font-medium">
+              AI Resumes Built ({userResumes.length})
+            </h2>
+            <span className="font-mono text-xs text-[var(--ink-muted)]">
+              Stored in Cloud Firestore (`user_resumes`)
+            </span>
+          </div>
+          {userResumes.length === 0 ? (
+            <p className="mt-3 text-sm text-[var(--ink-secondary)]">
+              No AI resumes generated yet. When visitors build or upgrade a
+              resume on <code>/resume-builder</code>, their profile, target
+              role, and ATS score appear here.
+            </p>
+          ) : (
+            <div className="mt-4 divide-y divide-[var(--border-hairline)]">
+              {userResumes.map((entry) => (
+                <article
+                  key={entry.id}
+                  className="py-4 first:pt-0 last:pb-0"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="font-medium text-[var(--ink-primary)]">
+                      {entry.userName || "Visitor"} —{" "}
+                      <span className="font-normal text-[var(--ink-secondary)]">
+                        {entry.targetRole || "General Resume"}
+                      </span>
+                    </h3>
+                    <div className="flex items-center gap-2 font-mono text-xs">
+                      <span className="rounded bg-[var(--bg-recessed)] px-2 py-0.5 text-[var(--ink-primary)]">
+                        ATS {entry.readinessScore}/100
+                      </span>
+                      <span className="text-[var(--ink-muted)] tabular-nums">
+                        {entry.updatedAt}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="mt-1 font-mono text-xs text-[var(--ink-secondary)]">
+                    {entry.userEmail} · Mode: {entry.mode}
                   </p>
                 </article>
               ))}

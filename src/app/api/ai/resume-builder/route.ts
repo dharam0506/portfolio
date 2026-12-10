@@ -4,6 +4,7 @@ import { getPortfolioSession } from "@/lib/auth/guard";
 import { AiRateLimitError, isAiConfigured } from "@/lib/ai/client";
 import { runResumeBuilderTurn } from "@/lib/ai/resume-agent";
 import { resumeBuilderRequestSchema } from "@/lib/ai/schema";
+import { saveUserResumeDraft } from "@/lib/ai/store";
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_AI_REQUESTS = 20;
@@ -97,6 +98,18 @@ export async function POST(request: Request) {
       email: session.sub,
       name: session.name,
     });
+
+    await saveUserResumeDraft({
+      userEmail: session.sub,
+      userName: session.name,
+      targetRole: parsed.data.targetRole,
+      mode: parsed.data.mode,
+      resume: turn.resume,
+      atsReport: turn.atsReport,
+    }).catch((err) => {
+      console.error("[portfolio:ai] Failed to save user resume in Firestore:", err);
+    });
+
     return NextResponse.json(
       { ok: true, ...turn },
       { headers: { "Cache-Control": "no-store, private" } }

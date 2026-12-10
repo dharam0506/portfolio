@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { requireOwnerSession } from "@/lib/auth/guard";
 import { isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { getPortfolioContent, listContactMessages } from "@/lib/content/store";
+import { listUserResumes } from "@/lib/ai/store";
 import { DashboardEditor } from "@/components/dashboard/DashboardEditor";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,9 @@ export default async function DashboardPage() {
   const databaseConfigured = isFirebaseAdminConfigured();
   const messages = databaseConfigured
     ? await listContactMessages().catch(() => [])
+    : [];
+  const userResumes = databaseConfigured
+    ? await listUserResumes().catch(() => [])
     : [];
 
   return (
@@ -42,6 +46,7 @@ export default async function DashboardPage() {
           initialSource={source}
           databaseConfigured={databaseConfigured}
           initialMessages={messages}
+          initialUserResumes={userResumes}
           sessionEmail={session.sub}
         />
       </div>

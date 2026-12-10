@@ -8,6 +8,7 @@ import {
   Download,
   FileText,
   Printer,
+  RotateCcw,
   Send,
   Sparkles,
   Upload,
@@ -26,6 +27,9 @@ interface ResumeBuilderStudioProps {
   userEmail: string;
   userName?: string;
   aiConfigured: boolean;
+  initialDraft?: AtsResumeData | null;
+  initialAtsReport?: AtsReport | null;
+  initialTargetRole?: string;
 }
 
 type BuilderTab = "interview" | "import";
@@ -34,9 +38,12 @@ export function ResumeBuilderStudio({
   userEmail,
   userName,
   aiConfigured,
+  initialDraft = null,
+  initialAtsReport = null,
+  initialTargetRole = "",
 }: ResumeBuilderStudioProps) {
   const [activeTab, setActiveTab] = useState<BuilderTab>("interview");
-  const [targetRole, setTargetRole] = useState("");
+  const [targetRole, setTargetRole] = useState(initialTargetRole);
   const [jobDescription, setJobDescription] = useState("");
   const [showJdPanel, setShowJdPanel] = useState(false);
 
@@ -56,26 +63,28 @@ export function ResumeBuilderStudio({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [draft, setDraft] = useState<AtsResumeData>({
-    profile: {
-      name: userName || "Your Name",
-      roleTitle: "",
-      location: "",
-      email: userEmail,
-      phone: "",
-      phoneHref: "",
-      summary: "",
-      links: {},
-    },
-    skillCategories: [],
-    educationEntries: [],
-    researchPublication: null,
-    certifications: [],
-    experienceEntries: [],
-    projects: [],
-  });
+  const [draft, setDraft] = useState<AtsResumeData>(
+    initialDraft ?? {
+      profile: {
+        name: userName || "Your Name",
+        roleTitle: "",
+        location: "",
+        email: userEmail,
+        phone: "",
+        phoneHref: "",
+        summary: "",
+        links: {},
+      },
+      skillCategories: [],
+      educationEntries: [],
+      researchPublication: null,
+      certifications: [],
+      experienceEntries: [],
+      projects: [],
+    }
+  );
 
-  const [atsReport, setAtsReport] = useState<AtsReport | null>(null);
+  const [atsReport, setAtsReport] = useState<AtsReport | null>(initialAtsReport);
 
   async function callBuilderApi(
     mode: "chat" | "generate" | "import",
@@ -188,6 +197,42 @@ export function ResumeBuilderStudio({
 
   const hasUserInput = messages.some((m) => m.role === "user");
 
+  function handleStartFresh() {
+    setTargetRole("");
+    setJobDescription("");
+    setExistingResumeText("");
+    setInputText("");
+    setStage(1);
+    setStageLabel("Target Role");
+    setError(null);
+    setAtsReport(null);
+    setMessages([
+      {
+        role: "assistant",
+        content:
+          "Started a fresh resume! Tell me what role you're targeting (and optionally paste a Job Description above), or share your name, links, and rough experience/projects.",
+      },
+    ]);
+    setDraft({
+      profile: {
+        name: userName || "Your Name",
+        roleTitle: "",
+        location: "",
+        email: userEmail,
+        phone: "",
+        phoneHref: "",
+        summary: "",
+        links: {},
+      },
+      skillCategories: [],
+      educationEntries: [],
+      researchPublication: null,
+      certifications: [],
+      experienceEntries: [],
+      projects: [],
+    });
+  }
+
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] px-4 py-6 text-[var(--ink-primary)] sm:px-8 print:bg-white print:p-0 print:text-black">
       {/* Top Action Bar */}
@@ -208,6 +253,16 @@ export function ResumeBuilderStudio({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleStartFresh}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1.5 font-mono text-xs text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] disabled:opacity-50"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Start Fresh
+          </button>
+
           <button
             type="button"
             onClick={() => setShowJdPanel((v) => !v)}
