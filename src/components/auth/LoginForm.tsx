@@ -20,7 +20,7 @@ const ERROR_MESSAGES: Record<string, string> = {
     "Firebase Authentication environment variables are not configured yet.",
   google_denied: "Google sign-in was cancelled or denied.",
   owner_only:
-    "You are signed in as a visitor. Only the portfolio owner can access /dashboard — you can view the full resume at /resume.",
+    "You are not the owner. You cannot log in to the owner dashboard.",
 };
 
 export function LoginForm({ nextPath, errorCode }: LoginFormProps) {
@@ -58,6 +58,9 @@ export function LoginForm({ nextPath, errorCode }: LoginFormProps) {
       };
 
       if (!res.ok || !data.ok) {
+        if (res.status === 403) {
+          await auth.signOut().catch(() => undefined);
+        }
         setClientError(data.error ?? "Unable to verify Firebase session.");
         return;
       }

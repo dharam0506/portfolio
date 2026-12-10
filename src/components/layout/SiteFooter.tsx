@@ -45,7 +45,7 @@ export function SiteFooter() {
             Print Resume
           </Link>
           <Link
-            href="/login"
+            href="/login?next=/dashboard"
             className="underline-offset-4 hover:text-[var(--ink-primary)] hover:underline"
           >
             Owner Login

@@ -96,10 +96,17 @@ export async function POST(request: Request) {
       parsed.data.next,
       isOwner ? "/dashboard" : "/resume"
     );
+    if (!isOwner && redirectTo.startsWith("/dashboard")) {
+      return NextResponse.json(
+        {
+          error:
+            "You are not the owner. You cannot log in to the owner dashboard.",
+        },
+        { status: 403 }
+      );
+    }
     if (isOwner && (!parsed.data.next || redirectTo === "/resume")) {
       redirectTo = "/dashboard";
-    } else if (!isOwner && redirectTo.startsWith("/dashboard")) {
-      redirectTo = "/resume";
     }
 
     const response = NextResponse.json({
