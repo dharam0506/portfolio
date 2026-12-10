@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyLoginOrigin } from "@/lib/auth/csrf";
 import { getPortfolioSession } from "@/lib/auth/guard";
-import { isAiConfigured } from "@/lib/ai/client";
+import { AiRateLimitError, isAiConfigured } from "@/lib/ai/client";
 import { runResumeBuilderTurn } from "@/lib/ai/resume-agent";
 import { resumeBuilderRequestSchema } from "@/lib/ai/schema";
 
@@ -103,6 +103,9 @@ export async function POST(request: Request) {
     );
   } catch (err) {
     console.error("[portfolio:ai] Resume builder error:", err);
+    if (err instanceof AiRateLimitError) {
+      return NextResponse.json({ error: err.message }, { status: 429 });
+    }
     return NextResponse.json(
       {
         error:

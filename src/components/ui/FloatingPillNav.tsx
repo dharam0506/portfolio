@@ -70,6 +70,12 @@ export function FloatingPillNav() {
 
           <div className="flex items-center gap-2">
             <Link
+              href="/resume-builder"
+              className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+            >
+              AI Resume
+            </Link>
+            <Link
               href="/resume"
               className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-primary)] hover:bg-[var(--bg-recessed)]"
             >

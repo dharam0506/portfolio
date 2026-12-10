@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, FileText, Mail } from "lucide-react";
+import { ArrowDown, ArrowUpRight, FileText, Mail, Sparkles } from "lucide-react";
 import {
   certifications as defaultCertifications,
   experienceEntries as defaultExperience,
@@ -152,6 +152,13 @@ export function HeroSection({
           >
             <FileText className="h-4 w-4" aria-hidden="true" />
             View / Print Resume
+          </Link>
+          <Link
+            href="/resume-builder"
+            className="editorial-card-lift inline-flex items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink-primary)]"
+          >
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            AI Resume Builder
           </Link>
           <a
             href="#contact"

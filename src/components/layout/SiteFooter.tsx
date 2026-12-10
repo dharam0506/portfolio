@@ -33,6 +33,12 @@ export function SiteFooter() {
             LinkedIn
           </a>
           <Link
+            href="/resume-builder"
+            className="underline-offset-4 hover:text-[var(--ink-primary)] hover:underline"
+          >
+            AI Resume Builder
+          </Link>
+          <Link
             href="/resume"
             className="underline-offset-4 hover:text-[var(--ink-primary)] hover:underline"
           >

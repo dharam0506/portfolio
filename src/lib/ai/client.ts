@@ -2,6 +2,13 @@ import type { z } from "zod";
 
 export type AiProvider = "openai" | "gemini";
 
+export class AiRateLimitError extends Error {
+  constructor(message = "AI rate limit reached. Please wait 15 seconds and try again.") {
+    super(message);
+    this.name = "AiRateLimitError";
+  }
+}
+
 function stripQuotes(value: string): string {
   const trimmed = value.trim();
   if (
@@ -80,6 +87,9 @@ export async function callAiJson<T>({
     });
 
     if (!response.ok) {
+      if (response.status === 429) {
+        throw new AiRateLimitError();
+      }
       const errText = await response.text().catch(() => "");
       throw new Error(
         `OpenAI API error (${response.status}): ${errText.slice(0, 200)}`
@@ -113,6 +123,9 @@ export async function callAiJson<T>({
     );
 
     if (!response.ok) {
+      if (response.status === 429) {
+        throw new AiRateLimitError();
+      }
       const errText = await response.text().catch(() => "");
       throw new Error(
         `Gemini API error (${response.status}): ${errText.slice(0, 200)}`

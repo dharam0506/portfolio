@@ -6,6 +6,8 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
+import { jsPDF } from "jspdf";
+import { extractTextFromPdfBuffer } from "@/lib/ai/pdf-text";
 import { retrieveAtsContext } from "@/lib/ai/rag";
 import { atsResumeSchema, resumeBuilderRequestSchema } from "@/lib/ai/schema";
 import { getConfiguredAiProvider } from "@/lib/ai/client";
@@ -77,5 +79,15 @@ describe("AI ATS Resume Builder RAG & Schemas", () => {
     });
     const res = await POST(req);
     expect(res.status).toBe(401);
+  });
+
+  it("extracts selectable text from a jsPDF-generated resume via pdf2json", async () => {
+    const doc = new jsPDF({ unit: "pt", format: "letter" });
+    doc.text("Dharam Patel", 50, 50);
+    doc.text("Software Developer | TypeScript, Next.js, Python", 50, 70);
+    const buffer = Buffer.from(doc.output("arraybuffer"));
+    const text = await extractTextFromPdfBuffer(buffer);
+    expect(text).toContain("Dharam Patel");
+    expect(text).toContain("TypeScript");
   });
 });

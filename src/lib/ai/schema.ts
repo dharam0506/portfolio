@@ -1,101 +1,125 @@
 import { z } from "zod";
 
+const optionalText = z
+  .string()
+  .trim()
+  .nullish()
+  .transform((v) => v ?? "");
+
+const optionalTextArray = z
+  .array(z.string().trim())
+  .nullish()
+  .transform((arr) => (arr ?? []).filter(Boolean));
+
 export const atsProfileLinkSchema = z.object({
-  label: z.string().trim().min(1),
-  handle: z.string().trim().min(1),
-  href: z.string().trim().min(1),
+  label: optionalText,
+  handle: optionalText,
+  href: optionalText,
 });
 
 export const atsResumeSchema = z.object({
   profile: z.object({
-    name: z.string().trim().min(1),
-    roleTitle: z.string().trim().optional().default(""),
-    location: z.string().trim().optional().default(""),
-    email: z.string().trim().optional().default(""),
-    phone: z.string().trim().optional().default(""),
-    phoneHref: z.string().trim().optional().default(""),
-    summary: z.string().trim().optional(),
+    name: optionalText.transform((v) => v || "Your Name"),
+    roleTitle: optionalText,
+    location: optionalText,
+    email: optionalText,
+    phone: optionalText,
+    phoneHref: optionalText,
+    summary: z
+      .string()
+      .trim()
+      .nullish()
+      .transform((v) => v ?? undefined),
     links: z
       .object({
-        linkedin: atsProfileLinkSchema.optional(),
-        github: atsProfileLinkSchema.optional(),
-        website: atsProfileLinkSchema.optional(),
+        linkedin: atsProfileLinkSchema.nullish(),
+        github: atsProfileLinkSchema.nullish(),
+        website: atsProfileLinkSchema.nullish(),
       })
-      .optional()
-      .default({}),
+      .nullish()
+      .transform((v) => v ?? {}),
   }),
   skillCategories: z
     .array(
       z.object({
-        id: z.string().trim().min(1),
-        category: z.string().trim().min(1),
-        items: z.array(z.string().trim().min(1)),
+        id: optionalText.transform((v) => v || "cat"),
+        category: optionalText.transform((v) => v || "Skills"),
+        items: optionalTextArray,
       })
     )
-    .default([]),
+    .nullish()
+    .transform((v) => (v ?? []).filter((c) => c.items.length > 0)),
   educationEntries: z
     .array(
       z.object({
-        id: z.string().trim().min(1),
-        degree: z.string().trim().min(1),
-        institution: z.string().trim().min(1),
-        dates: z.string().trim().optional().default(""),
-        location: z.string().trim().optional().default(""),
-        grade: z.string().trim().optional(),
+        id: optionalText.transform((v) => v || "edu"),
+        degree: optionalText,
+        institution: optionalText,
+        dates: optionalText,
+        location: optionalText,
+        grade: z
+          .string()
+          .trim()
+          .nullish()
+          .transform((v) => v ?? undefined),
       })
     )
-    .default([]),
+    .nullish()
+    .transform((v) => (v ?? []).filter((e) => e.institution || e.degree)),
   researchPublication: z
     .object({
-      title: z.string().trim().min(1),
-      venue: z.string().trim().optional().default(""),
-      confirmationId: z.string().trim().optional().default(""),
-      url: z.string().trim().optional().default(""),
+      title: optionalText,
+      venue: optionalText,
+      confirmationId: optionalText,
+      url: optionalText,
     })
-    .optional()
-    .nullable(),
+    .nullish()
+    .transform((v) => (v && v.title ? v : null)),
   certifications: z
     .array(
       z.object({
-        id: z.string().trim().min(1),
-        title: z.string().trim().min(1),
-        topics: z.array(z.string().trim().min(1)).default([]),
-        url: z.string().trim().optional().default(""),
+        id: optionalText.transform((v) => v || "cert"),
+        title: optionalText,
+        topics: optionalTextArray,
+        url: optionalText,
       })
     )
-    .default([]),
+    .nullish()
+    .transform((v) => (v ?? []).filter((c) => Boolean(c.title))),
   experienceEntries: z
     .array(
       z.object({
-        id: z.string().trim().min(1),
-        role: z.string().trim().min(1),
-        company: z.string().trim().min(1),
-        dates: z.string().trim().optional().default(""),
-        mode: z.string().trim().optional().default(""),
-        highlights: z.array(z.string().trim().min(1)).default([]),
+        id: optionalText.transform((v) => v || "exp"),
+        role: optionalText,
+        company: optionalText,
+        dates: optionalText,
+        mode: optionalText,
+        highlights: optionalTextArray,
       })
     )
-    .default([]),
+    .nullish()
+    .transform((v) => (v ?? []).filter((e) => e.role || e.company)),
   projects: z
     .array(
       z.object({
-        slug: z.string().trim().min(1),
-        title: z.string().trim().min(1),
-        date: z.string().trim().optional().default(""),
-        stack: z.array(z.string().trim().min(1)).default([]),
-        highlights: z.array(z.string().trim().min(1)).default([]),
+        slug: optionalText.transform((v) => v || "proj"),
+        title: optionalText,
+        date: optionalText,
+        stack: optionalTextArray,
+        highlights: optionalTextArray,
       })
     )
-    .default([]),
+    .nullish()
+    .transform((v) => (v ?? []).filter((p) => Boolean(p.title))),
 });
 
 export type AtsResumeData = z.infer<typeof atsResumeSchema>;
 
 export const atsReportSchema = z.object({
-  readinessScore: z.number().int().min(0).max(100),
-  matchedKeywords: z.array(z.string().trim()).default([]),
-  missingKeywords: z.array(z.string().trim()).default([]),
-  improvements: z.array(z.string().trim()).default([]),
+  readinessScore: z.number().min(0).max(100).transform((n) => Math.round(n)),
+  matchedKeywords: optionalTextArray,
+  missingKeywords: optionalTextArray,
+  improvements: optionalTextArray,
 });
 
 export type AtsReport = z.infer<typeof atsReportSchema>;
@@ -118,9 +142,14 @@ export type ResumeBuilderRequest = z.infer<typeof resumeBuilderRequestSchema>;
 
 export const resumeAgentTurnSchema = z.object({
   reply: z.string().trim().min(1),
-  stage: z.number().int().min(1).max(7).default(1),
-  stageLabel: z.string().trim().min(1).default("Target Role"),
-  isComplete: z.boolean().default(false),
+  stage: z
+    .number()
+    .min(1)
+    .max(7)
+    .nullish()
+    .transform((n) => (n ? Math.round(n) : 1)),
+  stageLabel: optionalText.transform((v) => v || "Target Role"),
+  isComplete: z.boolean().nullish().transform((v) => Boolean(v)),
   resume: atsResumeSchema,
   atsReport: atsReportSchema,
 });

@@ -50,12 +50,9 @@ export async function POST(request: Request) {
     if (isTxt) {
       extracted = await file.text();
     } else {
-      const { extractText } = await import("unpdf");
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      const result = await extractText(bytes, { mergePages: true });
-      extracted = Array.isArray(result.text)
-        ? result.text.join("\n")
-        : String(result.text ?? "");
+      const { extractTextFromPdfBuffer } = await import("@/lib/ai/pdf-text");
+      const buffer = Buffer.from(await file.arrayBuffer());
+      extracted = await extractTextFromPdfBuffer(buffer);
     }
 
     const cleaned = extracted.replace(/\0/g, "").trim().slice(0, MAX_TEXT_CHARS);
