@@ -77,6 +77,21 @@ export async function POST(request: Request) {
     );
   }
 
+  const hasUserMessages = parsed.data.messages.some((m) => m.role === "user");
+  if (
+    parsed.data.mode === "generate" &&
+    !hasUserMessages &&
+    !parsed.data.existingResumeText.trim()
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "Please share at least your target role, skills, or experience before finalizing your resume.",
+      },
+      { status: 400 }
+    );
+  }
+
   try {
     const turn = await runResumeBuilderTurn(parsed.data, {
       email: session.sub,
@@ -91,9 +106,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          err instanceof Error
-            ? err.message
-            : "AI resume generation failed. Please try again.",
+          "AI resume assistant is temporarily unavailable. Please try again in a moment.",
       },
       { status: 502 }
     );

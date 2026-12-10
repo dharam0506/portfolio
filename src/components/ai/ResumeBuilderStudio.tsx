@@ -186,6 +186,8 @@ export function ResumeBuilderStudio({
     await callBuilderApi("import", updated, existingResumeText);
   }
 
+  const hasUserInput = messages.some((m) => m.role === "user");
+
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] px-4 py-6 text-[var(--ink-primary)] sm:px-8 print:bg-white print:p-0 print:text-black">
       {/* Top Action Bar */}
@@ -347,7 +349,7 @@ export function ResumeBuilderStudio({
                 <div className="mb-2 flex flex-wrap gap-1.5">
                   <button
                     type="button"
-                    disabled={loading}
+                    disabled={loading || !hasUserInput}
                     onClick={() => handleSendChat("Skip this section and move to the next one.")}
                     className="rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] disabled:opacity-50"
                   >
@@ -355,7 +357,7 @@ export function ResumeBuilderStudio({
                   </button>
                   <button
                     type="button"
-                    disabled={loading}
+                    disabled={loading || !hasUserInput}
                     onClick={() => callBuilderApi("generate", messages)}
                     className="rounded border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-recessed)] disabled:opacity-50"
                   >
