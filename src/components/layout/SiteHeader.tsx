@@ -42,6 +42,12 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2.5">
           <Link
+            href="/resume-builder"
+            className="hidden rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1.5 font-mono text-xs text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] sm:inline-flex"
+          >
+            AI Resume
+          </Link>
+          <Link
             href="/resume"
             className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-xs text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-recessed)]"
           >

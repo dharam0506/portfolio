@@ -45,7 +45,10 @@ export async function middleware(request: NextRequest) {
 
   if (pathname.startsWith("/resume")) {
     if (!session) {
-      const requested = sanitizeNextPath(`${pathname}${search}`, "/resume");
+      const fallback = pathname.startsWith("/resume-builder")
+        ? "/resume-builder"
+        : "/resume";
+      const requested = sanitizeNextPath(`${pathname}${search}`, fallback);
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("next", requested);
       return applyPrivateSecurityHeaders(NextResponse.redirect(loginUrl));
@@ -65,8 +68,12 @@ export async function middleware(request: NextRequest) {
       if (nextParam.startsWith("/dashboard") && session.role !== "owner") {
         return applyPrivateSecurityHeaders(NextResponse.next());
       }
+      const resolvedTarget =
+        session.role === "owner" && nextParam === "/resume"
+          ? "/dashboard"
+          : nextParam;
       return applyPrivateSecurityHeaders(
-        NextResponse.redirect(new URL(nextParam, request.url))
+        NextResponse.redirect(new URL(resolvedTarget, request.url))
       );
     }
     return applyPrivateSecurityHeaders(NextResponse.next());
@@ -76,5 +83,11 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/api/dashboard/:path*", "/resume", "/login"],
+  matcher: [
+    "/dashboard/:path*",
+    "/api/dashboard/:path*",
+    "/resume",
+    "/resume-builder",
+    "/login",
+  ],
 };

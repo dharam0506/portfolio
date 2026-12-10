@@ -96,7 +96,9 @@ export async function POST(request: Request) {
       parsed.data.next,
       isOwner ? "/dashboard" : "/resume"
     );
-    if (!isOwner && redirectTo.startsWith("/dashboard")) {
+    if (isOwner && (!parsed.data.next || redirectTo === "/resume")) {
+      redirectTo = "/dashboard";
+    } else if (!isOwner && redirectTo.startsWith("/dashboard")) {
       redirectTo = "/resume";
     }
 

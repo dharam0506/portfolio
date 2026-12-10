@@ -25,7 +25,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   if (existingSession && !error) {
     if (!(safeNext.startsWith("/dashboard") && existingSession.role !== "owner")) {
-      redirect(safeNext);
+      const resolvedTarget =
+        existingSession.role === "owner" && safeNext === "/resume"
+          ? "/dashboard"
+          : safeNext;
+      redirect(resolvedTarget);
     }
   }
 

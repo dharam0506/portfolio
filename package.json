@@ -14,10 +14,12 @@
     "firebase": "^13.4.0",
     "firebase-admin": "^14.5.1",
     "jose": "^6.0.11",
+    "jspdf": "^4.2.1",
     "lucide-react": "^0.475.0",
     "next": "^15.3.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "unpdf": "^3.0.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {
